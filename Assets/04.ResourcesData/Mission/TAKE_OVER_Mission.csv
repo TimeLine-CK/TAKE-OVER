@@ -1,0 +1,29 @@
+﻿mapCode,objectiveId,progressKey,title,label,targetCount,displayType,valueText
+S_Pr_1,TU01,present_enemy_kills,훈련 구역 돌파,현재의 적 처치,8,Count,
+S_Pr_1,TU01,past_enemy_kills,훈련 구역 돌파,과거의 적 처치,5,Count,
+S_Pr_1,TU01,era_clear,훈련 구역 돌파,{era}의 적 전멸,0,Status,목표 달성
+S_Pr_1,TU01,other_era_hint,훈련 구역 돌파,다른 시대로 이동,0,Status,{otherEra}로
+S_Pr_1,TU02,present_enemy_kills,훈련 구역 돌파,현재의 적 처치,8,Count,
+S_Pr_1,TU02,past_enemy_kills,훈련 구역 돌파,과거의 적 처치,5,Count,
+S_Pr_1,TU02,era_clear,훈련 구역 돌파,{era}의 적 전멸,0,Status,목표 달성
+S_Pr_1,TU02,other_era_hint,훈련 구역 돌파,다른 시대로 이동,0,Status,{otherEra}로
+S_Pr_1,TU03,cart_kills,운반대를 밀어 적 처치,지정된 적 처치,3,Count,
+S_Pr_1,TU03,era_clear,운반대를 밀어 적 처치,{era}의 적 전멸,0,Status,목표 달성
+S_Pr_1,TU03,other_era_hint,운반대를 밀어 적 처치,다른 시대로 이동,0,Status,{otherEra}로
+S_Pr_1,TU04,all_clear,유리정 허브로 이동,모든 적 처치,0,Status,목표 달성
+S_Pr_1,TU04,exit,유리정 허브로 이동,출구 도달,0,Check,완료
+G_Pr_1,GL01,prism_branches,유리정 프리즘 가동,프리즘 충전,2,Count,
+G_Pr_1,GL02,prism_branches,하수도 구역으로 이동,프리즘 충전,2,Count,
+G_Pr_1,GL02,prism_interact,하수도 구역으로 이동,프리즘과 상호작용,0,Check,완료
+G_Pr_1,GL02,elevator,하수도 구역으로 이동,엘리베이터로 이동,0,Check,완료
+G_Pr_2,IR01,prism_branches,배터리 충전,프리즘 충전,2,Count,
+G_Pr_2,IR01,ir_batteries,배터리 충전,적외선 배터리 충전,2,Count,
+G_Pr_2,IR01,ir_charge_pct,배터리 충전,현재 배터리 충전율,100,Percent,
+G_Pr_2,IR02,prism_branches,프리즘으로 돌아가기,프리즘 충전,2,Count,
+G_Pr_2,IR02,return_terminal,프리즘으로 돌아가기,배터리 단말에서 허브로 복귀,0,Check,완료
+G_Pr_3,UV01,prism_branches,배터리 충전,프리즘 충전,2,Count,
+G_Pr_3,UV01,uv_batteries,배터리 충전,자외선 배터리 충전,2,Count,
+G_Pr_3,UV01,uv_status,배터리 충전,현재 배터리,0,Status,충전 중|충전 대기
+G_Pr_3,UV02,prism_branches,프리즘으로 돌아가기,프리즘 충전,2,Count,
+G_Pr_3,UV02,return_terminal,프리즘으로 돌아가기,배터리 단말에서 허브로 복귀,0,Check,완료
+D_Pr_1,SE01,exit,연구소 탈출,우측 출구 도달,0,Check,완료

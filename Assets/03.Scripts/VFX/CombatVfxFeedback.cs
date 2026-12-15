@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-27
-/// 기능: 공격 순간의 카메라 흔들림과 URP 후처리 펄스를 접근성 설정에 맞춰 재생한다.
-/// </summary>
-
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -11,32 +6,32 @@ using UnityEngine.Serialization;
 [DisallowMultipleComponent]
 public sealed class CombatVfxFeedback : MonoBehaviour
 {
-    [SerializeField] private Camera targetCamera;                                // 화면 충격을 적용할 카메라
-    [SerializeField, Range(0.05f, 0.3f)] private float duration = 0.18f;         // 화면 충격 유지 시간
-    [SerializeField, Range(0f, 8f)] private float maximumShakePixels = 4f;       // 화면 흔들림 최대 픽셀 거리
-    [SerializeField, Range(0f, 4f)] private float bloomIntensity = 1.4f;         // Bloom 최대 강도
-    [SerializeField, Range(0f, 0.35f)] private float vignetteIntensity = 0.12f;  // Vignette 최대 강도
-    [SerializeField, Range(-0.2f, 0.2f)] private float exposure = 0.04f;         // 노출 변화량
+    [SerializeField] private Camera targetCamera; // 화면 충격을 적용할 카메라
+    [SerializeField, Range(0.05f, 0.3f)] private float duration = 0.18f; // 화면 충격 유지 시간
+    [SerializeField, Range(0f, 8f)] private float maximumShakePixels = 4f; // 화면 흔들림 최대 픽셀 거리
+    [SerializeField, Range(0f, 4f)] private float bloomIntensity = 1.4f; // Bloom 최대 강도
+    [SerializeField, Range(0f, 0.35f)] private float vignetteIntensity = 0.12f; // Vignette 최대 강도
+    [SerializeField, Range(-0.2f, 0.2f)] private float exposure = 0.04f; // 노출 변화량
     [SerializeField, Range(0f, 0.1f)] private float chromaticIntensity = 0.025f;// 색수차 최대 강도
     [Header("Accessibility")]
     [FormerlySerializedAs("screenShake")]
-    [SerializeField] private bool useScreenShake = true;                        // 카메라 흔들림 사용 여부
+    [SerializeField] private bool useScreenShake = true; // 카메라 흔들림 사용 여부
     [FormerlySerializedAs("postProcessing")]
-    [SerializeField] private bool usePostProcessing = true;                     // 후처리 펄스 사용 여부
+    [SerializeField] private bool usePostProcessing = true; // 후처리 펄스 사용 여부
     [FormerlySerializedAs("chromaticAberration")]
-    [SerializeField] private bool useChromaticAberration;                       // 색수차 사용 여부
+    [SerializeField] private bool useChromaticAberration; // 색수차 사용 여부
 
-    private Volume volume;                                                      // 공격 전용 런타임 Volume
-    private VolumeProfile profile;                                              // 공격 전용 런타임 프로필
-    private Bloom bloom;                                                        // Bloom 설정
-    private Vignette vignette;                                                  // Vignette 설정
-    private ColorAdjustments colorAdjustments;                                  // 노출 설정
-    private ChromaticAberration chromatic;                                      // 색수차 설정
-    private float remaining;                                                    // 화면 충격 남은 시간
-    private float strength;                                                     // 현재 화면 충격 세기
-    private Vector2 direction;                                                  // 공격 방향
-    private Vector3 cameraPosition;                                             // 렌더링 전 카메라 위치
-    private bool isShakeApplied;                                                // 현재 렌더링에 흔들림 적용 여부
+    private Volume volume; // 공격 전용 런타임 Volume
+    private VolumeProfile profile; // 공격 전용 런타임 프로필
+    private Bloom bloom; // Bloom 설정
+    private Vignette vignette; // Vignette 설정
+    private ColorAdjustments colorAdjustments; // 노출 설정
+    private ChromaticAberration chromatic; // 색수차 설정
+    private float remaining; // 화면 충격 남은 시간
+    private float strength; // 현재 화면 충격 세기
+    private Vector2 direction; // 공격 방향
+    private Vector3 cameraPosition; // 렌더링 전 카메라 위치
+    private bool isShakeApplied; // 현재 렌더링에 흔들림 적용 여부
 
     /// <summary>
     /// 대상 카메라와 공격 전용 후처리 Volume을 준비한다.
@@ -73,6 +68,7 @@ public sealed class CombatVfxFeedback : MonoBehaviour
         {
             direction = attackDirection.normalized;
         }
+
         strength = Mathf.Clamp01(amount);
         remaining = duration;
     }
@@ -81,7 +77,10 @@ public sealed class CombatVfxFeedback : MonoBehaviour
     {
         remaining = 0f;
         if (volume != null)
+        {
             volume.weight = 0f;
+        }
+
         if (isShakeApplied && targetCamera != null)
         {
             targetCamera.transform.position = cameraPosition;

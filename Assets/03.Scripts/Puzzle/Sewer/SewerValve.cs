@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 과거에서 밸브를 조작해 연결된 증기를 끄고 공용 수조에 한 단계 수위를 더한다.
-/// </summary>
-
 using UnityEngine;
 
 public sealed class SewerValve : Interactable
@@ -34,19 +29,31 @@ public sealed class SewerValve : Interactable
     internal void InitializeState()
     {
         if (initialized)
+        {
             return;
+        }
+
         initialized = true;
         if (string.IsNullOrWhiteSpace(ProgressId))
+        {
             ProgressId = gameObject.scene.path + "/" + name;
+        }
+
         if (StageProgress.Switches.TryGetValue(ProgressId, out bool saved))
+        {
             isOpen = saved;
+        }
+
         ApplySteam();
     }
 
     private void OnEnable()
     {
         if (WaterArea != null)
+        {
             WaterArea.RegisterValve(this);
+        }
+
         UpdateVisuals();
     }
 
@@ -58,7 +65,10 @@ public sealed class SewerValve : Interactable
     public override string GetPrompt(TimeFlag flag)
     {
         if (flag != TimeFlag.Past)
+        {
             return "Past only";
+        }
+
         return $"Hold F ({HoldDuration:0.#}s) - Turn valve";
     }
 
@@ -86,7 +96,10 @@ public sealed class SewerValve : Interactable
         GameSfx.SetLoop(gameObject, ref valveSound, GameSfx.Cue.Valve, deltaTime > 0f);
         heldTime += Mathf.Max(0f, deltaTime);
         if (Wheel != null)
+        {
             Wheel.Rotate(0f, 0f, -120f * deltaTime);
+        }
+
         if (heldTime >= Mathf.Max(0.01f, HoldDuration))
         {
             completed = true;
@@ -94,6 +107,7 @@ public sealed class SewerValve : Interactable
             SetOpen(!isOpen);
             base.Interact(player);
         }
+
         UpdateVisuals();
     }
 
@@ -119,7 +133,9 @@ public sealed class SewerValve : Interactable
         foreach (GasArea steam in SteamAreas)
         {
             if (steam != null)
+            {
                 steam.SetLeaking(!isOpen);
+            }
         }
     }
 
@@ -127,18 +143,22 @@ public sealed class SewerValve : Interactable
     {
         if (ProgressBar != null)
         {
-            ProgressBar.gameObject.SetActive(heldTime > 0f);
-            Vector3 scale = ProgressBar.localScale;
-            scale.x = Progress;
-            ProgressBar.localScale = scale;
+            ProgressBar.gameObject.SetActive(false);
         }
+
         if (StateIndicator != null)
         {
             Color color = new Color(1f, 0.42f, 0.12f);
             if (isOpen)
+            {
                 color = new Color(0.25f, 0.9f, 0.65f);
+            }
+
             if (properties == null)
+            {
                 properties = new MaterialPropertyBlock();
+            }
+
             StateIndicator.GetPropertyBlock(properties);
             properties.SetColor("_Color", color);
             StateIndicator.SetPropertyBlock(properties);
@@ -153,6 +173,8 @@ public sealed class SewerValve : Interactable
     private void OnDestroy()
     {
         if (WaterArea != null)
+        {
             WaterArea.UnregisterValve(this);
+        }
     }
 }

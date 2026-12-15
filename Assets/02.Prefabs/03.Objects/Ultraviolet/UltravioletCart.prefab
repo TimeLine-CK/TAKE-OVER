@@ -241,6 +241,7 @@ GameObject:
   - component: {fileID: 4069314422812388091}
   - component: {fileID: 8641563651191960796}
   - component: {fileID: 7345243212521486716}
+  - component: {fileID: 6215567614970739115}
   m_Layer: 10
   m_Name: UltravioletCart
   m_TagString: Untagged
@@ -351,6 +352,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48b7818815c7c574fb701b6f809ecca2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RollingCarrier
+  allowedEra: 0
+  prompt: Interact
+  onInteract:
+    m_PersistentCalls:
+      m_Calls: []
+  feedbackAnchor: {fileID: 0}
   hitSpeed: 2.5
   deceleration: 0.8
   pushSpeed: 1.5
@@ -361,6 +368,7 @@ MonoBehaviour:
   CollisionDamage: 18
   LaunchSpeedRange: {x: 16, y: 22}
   LaunchVerticalSpeed: 9
+  ControlReach: 0.5
 --- !u!114 &7345243212521486716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -375,10 +383,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UltravioletLight
   LightArea: {fileID: 4337917481170170061}
   BeamRenderer: {fileID: 951622054227903277}
-  Damage: 5
-  DamageInterval: 0.5
   MovementMultiplier: 0.5
   RespawnBelowY: -20
+  ExposureDamage: 5
+  DamageInterval: 0.5
+--- !u!114 &6215567614970739115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7289654352489734645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c63ebd7e3abc0741b009828f228d5f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CartRespawner
+  CartStartTransform: {fileID: 0}
 --- !u!1 &8532797037354521232
 GameObject:
   m_ObjectHideFlags: 0

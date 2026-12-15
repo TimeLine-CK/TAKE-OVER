@@ -1,14 +1,12 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-16
-/// 기능: 다른 시대 지형의 충돌 외곽을 충돌 없는 점선 메시로 표시한다.
-/// </summary>
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 public sealed class TimeWorldPreview
 {
+    private static readonly int colorId = Shader.PropertyToID("_Color");
+    private static readonly int warningCenterId = Shader.PropertyToID("_WarningCenter");
+    private static Material warningMaterial;
     private readonly GameObject previewObject;
     private readonly Transform worldRoot;
     private readonly Collider2D[] colliders;
@@ -20,6 +18,11 @@ public sealed class TimeWorldPreview
     private readonly List<Vector3> vertices = new();
     private readonly List<int> triangles = new();
     private bool isDisposed;
+    private readonly List<Vector2> pathPoints = new();
+    private readonly Vector2[] boxPoints = new Vector2[4];
+    private readonly MaterialPropertyBlock warningProperties = new();
+    private readonly SpriteRenderer warningSource;
+    private readonly SpriteRenderer warningFill;
 
     /// <summary>
     /// 지형 레이어의 콜라이더를 모으고 미리보기 전용 렌더러를 생성한다.
@@ -35,13 +38,19 @@ public sealed class TimeWorldPreview
         foreach (Collider2D collider in root.GetComponentsInChildren<Collider2D>(true))
         {
             if (onlyCollider != null && collider != onlyCollider)
+            {
                 continue;
+            }
 
             if (collider.isTrigger || !collider.enabled || (terrainMask.value & (1 << collider.gameObject.layer)) == 0)
+            {
                 continue;
+            }
 
             if (collider.compositeOperation != Collider2D.CompositeOperation.None)
+            {
                 continue;
+            }
 
             terrain.Add(collider);
         }
@@ -60,7 +69,7 @@ public sealed class TimeWorldPreview
         if (color.HasValue)
         {
             var properties = new MaterialPropertyBlock();
-            properties.SetColor("_Color", color.Value);
+            properties.SetColor(colorId, color.Value);
             renderer.SetPropertyBlock(properties);
         }
 
@@ -68,6 +77,37 @@ public sealed class TimeWorldPreview
         renderer.sortingOrder = 100;
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = false;
+        if (onlyCollider != null)
+        {
+            warningSource = onlyCollider.GetComponent<SpriteRenderer>();
+            if (warningSource == null)
+            {
+                warningSource = onlyCollider.GetComponentInChildren<SpriteRenderer>();
+            }
+
+            if (warningMaterial == null)
+            {
+                warningMaterial = Resources.Load<Material>("TimePlatformWarning");
+            }
+
+            if (warningSource != null && warningMaterial != null)
+            {
+                GameObject fill = new("PlatformWarningFill", typeof(SpriteRenderer));
+                fill.transform.SetParent(previewObject.transform, false);
+                warningFill = fill.GetComponent<SpriteRenderer>();
+                warningFill.sharedMaterial = warningMaterial;
+                warningFill.sortingLayerName = "Foreground";
+                warningFill.sortingOrder = 99;
+                MaterialPropertyBlock properties = new();
+                if (color.HasValue)
+                {
+                    properties.SetColor(colorId, color.Value);
+                }
+
+                warningFill.SetPropertyBlock(properties);
+            }
+        }
+
         Rebuild();
         previewObject.SetActive(false);
     }
@@ -75,7 +115,9 @@ public sealed class TimeWorldPreview
     public void SetVisible(bool visible)
     {
         if (!isDisposed && previewObject != null)
+        {
             previewObject.SetActive(visible);
+        }
     }
 
     /// <summary>
@@ -84,7 +126,9 @@ public sealed class TimeWorldPreview
     public void Refresh()
     {
         if (isDisposed || previewObject == null || mesh == null || !previewObject.activeSelf || worldRoot == null)
+        {
             return;
+        }
 
         for (int index = 0; index < colliders.Length; index++)
         {
@@ -108,42 +152,70 @@ public sealed class TimeWorldPreview
         {
             Collider2D collider = colliders[index];
             if (collider == null)
+            {
                 continue;
+            }
+
             previousMatrices[index] = collider.transform.localToWorldMatrix;
 
             if (collider is PolygonCollider2D polygon)
             {
                 for (int path = 0; path < polygon.pathCount; path++)
-                    AddPath(collider, polygon.GetPath(path), true);
+                {
+                    polygon.GetPath(path, pathPoints);
+                    AddPath(collider, pathPoints, true);
+                }
             }
             else if (collider is CompositeCollider2D composite)
             {
                 for (int path = 0; path < composite.pathCount; path++)
                 {
-                    Vector2[] points = new Vector2[composite.GetPathPointCount(path)];
-                    composite.GetPath(path, points);
-                    AddPath(collider, points, true);
+                    composite.GetPath(path, pathPoints);
+                    AddPath(collider, pathPoints, true);
                 }
             }
             else if (collider is EdgeCollider2D edge)
             {
-                AddPath(collider, edge.points, false);
+                edge.GetPoints(pathPoints);
+                AddPath(collider, pathPoints, false);
             }
             else if (collider is BoxCollider2D box)
             {
                 Vector2 half = box.size * 0.5f;
-                AddPath(collider, new[]
-{
-                    new Vector2(-half.x, -half.y),
-new Vector2(half.x, -half.y),
-                    new Vector2(half.x, half.y),
-new Vector2(-half.x, half.y)
-                }, true);
+                boxPoints[0] = new Vector2(-half.x, -half.y);
+                boxPoints[1] = new Vector2(half.x, -half.y);
+                boxPoints[2] = new Vector2(half.x, half.y);
+                boxPoints[3] = new Vector2(-half.x, half.y);
+                AddPath(collider, boxPoints, true);
             }
             else
             {
                 Debug.LogWarning("점선 미리보기를 지원하지 않는 지형 콜라이더입니다: " + collider.GetType().Name, collider);
             }
+        }
+
+        if (warningSource != null && warningFill != null)
+        {
+            warningFill.sprite = warningSource.sprite;
+            warningFill.flipX = warningSource.flipX;
+            warningFill.flipY = warningSource.flipY;
+            warningFill.drawMode = warningSource.drawMode;
+            warningFill.size = warningSource.size;
+            warningFill.transform.SetPositionAndRotation(warningSource.transform.position, warningSource.transform.rotation);
+            warningFill.transform.localScale = warningSource.transform.lossyScale;
+            Bounds bounds = warningSource.bounds;
+            Vector3 center = new(bounds.center.x, bounds.center.y, 0f);
+            warningFill.GetPropertyBlock(warningProperties);
+            warningProperties.SetVector(warningCenterId, new Vector4(center.x, center.y, 0f, 0f));
+            warningFill.SetPropertyBlock(warningProperties);
+            Vector3 top = center + Vector3.up * 0.24f;
+            Vector3 left = center + new Vector3(-0.25f, -0.2f);
+            Vector3 right = center + new Vector3(0.25f, -0.2f);
+            AddDash(top, left);
+            AddDash(left, right);
+            AddDash(right, top);
+            AddDash(center + Vector3.up * 0.1f, center - Vector3.up * 0.04f);
+            AddDash(center + new Vector3(-0.015f, -0.12f), center + new Vector3(0.015f, -0.12f));
         }
 
         mesh.Clear();
@@ -155,24 +227,33 @@ new Vector2(-half.x, half.y)
     /// <summary>
     /// 경로를 따라 일정한 길이의 선과 빈 간격을 이어 붙인다.
     /// </summary>
-    private void AddPath(Collider2D collider, Vector2[] points, bool closed)
+    private void AddPath(Collider2D collider, IReadOnlyList<Vector2> points, bool closed)
     {
-        if (points.Length < 2)
+        if (points.Count < 2)
+        {
             return;
-        int segmentCount = points.Length - 1;
+        }
+
+        int segmentCount = points.Count - 1;
         if (closed)
+        {
             segmentCount++;
+        }
+
         float travelled = 0f;
         float period = dashLength + gapLength;
 
         for (int index = 0; index < segmentCount; index++)
         {
             Vector3 start = collider.transform.TransformPoint(points[index] + collider.offset);
-            Vector3 end = collider.transform.TransformPoint(points[(index + 1) % points.Length] + collider.offset);
+            Vector3 end = collider.transform.TransformPoint(points[(index + 1) % points.Count] + collider.offset);
             Vector3 difference = end - start;
             float length = difference.magnitude;
             if (length <= 0.0001f)
+            {
                 continue;
+            }
+
             Vector3 direction = difference / length;
             float distance = 0f;
 
@@ -182,12 +263,19 @@ new Vector2(-half.x, half.y)
                 bool draw = phase < dashLength;
                 float remaining = period - phase;
                 if (draw)
+                {
                     remaining = dashLength - phase;
+                }
+
                 float step = Mathf.Min(length - distance, Mathf.Max(0.0001f, remaining));
                 if (draw)
+                {
                     AddDash(start + direction * distance, start + direction * (distance + step));
+                }
+
                 distance += step;
             }
+
             travelled += length;
         }
     }
@@ -215,12 +303,20 @@ new Vector2(-half.x, half.y)
     public void Dispose()
     {
         if (isDisposed)
+        {
             return;
+        }
+
         isDisposed = true;
 
         if (previewObject != null)
+        {
             Object.Destroy(previewObject);
+        }
+
         if (mesh != null)
+        {
             Object.Destroy(mesh);
+        }
     }
 }

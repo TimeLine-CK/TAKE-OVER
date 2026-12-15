@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-16
-/// 기능: 시점별 월드 오브젝트를 하나의 루트로 묶어 활성 상태를 관리한다.
-/// </summary>
-
 using UnityEngine;
 
 public sealed class TimeFlagWolrdRoot : MonoBehaviour

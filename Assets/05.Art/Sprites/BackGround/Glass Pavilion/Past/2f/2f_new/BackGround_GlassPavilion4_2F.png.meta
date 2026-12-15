@@ -1,0 +1,325 @@
+fileFormatVersion: 2
+guid: e9e7100e3bafd9c40aa7457179f51457
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3088261175520106202
+    second: BackGround_GlassPavilion4_2F_0
+  - first:
+      213: 3785990638405991374
+    second: BackGround_GlassPavilion4_2F_1
+  - first:
+      213: -6070675132857714653
+    second: BackGround_GlassPavilion4_2F_2
+  - first:
+      213: 4839992559712098973
+    second: BackGround_GlassPavilion4_2F_3
+  - first:
+      213: 4318799323206780988
+    second: BackGround_GlassPavilion4_2F_4
+  - first:
+      213: -8176206673720900779
+    second: BackGround_GlassPavilion4_2F_5
+  - first:
+      213: -7284301404688139137
+    second: BackGround_GlassPavilion4_2F_6
+  - first:
+      213: -5021857054999401576
+    second: BackGround_GlassPavilion4_2F_7
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_0
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 294
+        width: 292
+        height: 566
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad691844d25bbda20800000000000000
+      internalID: 3088261175520106202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_1
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 306
+        width: 224
+        height: 304
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecbb4253d6a8a8430800000000000000
+      internalID: 3785990638405991374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_2
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 294
+        width: 859
+        height: 566
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 328f7376121a0cba0800000000000000
+      internalID: -6070675132857714653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_3
+      rect:
+        serializedVersion: 2
+        x: 2015
+        y: 294
+        width: 191
+        height: 273
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9a5c25f69b1b2340800000000000000
+      internalID: 4839992559712098973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_4
+      rect:
+        serializedVersion: 2
+        x: 2148
+        y: 298
+        width: 333
+        height: 363
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3800fb3a157feb30800000000000000
+      internalID: 4318799323206780988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_5
+      rect:
+        serializedVersion: 2
+        x: 2396
+        y: 294
+        width: 191
+        height: 273
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55300b28957488e80800000000000000
+      internalID: -8176206673720900779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_6
+      rect:
+        serializedVersion: 2
+        x: 2659
+        y: 309
+        width: 147
+        height: 523
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7c3fa06776f8ea90800000000000000
+      internalID: -7284301404688139137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BackGround_GlassPavilion4_2F_7
+      rect:
+        serializedVersion: 2
+        x: 2808
+        y: 306
+        width: 786
+        height: 860
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89ba8fb8d97ce4ab0800000000000000
+      internalID: -5021857054999401576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BackGround_GlassPavilion4_2F_0: 3088261175520106202
+      BackGround_GlassPavilion4_2F_1: 3785990638405991374
+      BackGround_GlassPavilion4_2F_2: -6070675132857714653
+      BackGround_GlassPavilion4_2F_3: 4839992559712098973
+      BackGround_GlassPavilion4_2F_4: 4318799323206780988
+      BackGround_GlassPavilion4_2F_5: -8176206673720900779
+      BackGround_GlassPavilion4_2F_6: -7284301404688139137
+      BackGround_GlassPavilion4_2F_7: -5021857054999401576
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

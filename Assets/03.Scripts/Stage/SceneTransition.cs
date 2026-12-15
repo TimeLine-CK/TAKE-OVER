@@ -23,10 +23,15 @@ public sealed class SceneTransition : MonoBehaviour
     private bool finished;
     private long displayedFrame = -1;
 
+    public static bool IsTransitioning => instance != null;
+
     public static void Load(string scene)
     {
         if (instance != null)
+        {
             return;
+        }
+
         if (!Application.CanStreamedLevelBeLoaded(scene))
         {
             Debug.LogError("이동할 씬을 찾을 수 없습니다: " + scene);
@@ -40,6 +45,7 @@ public sealed class SceneTransition : MonoBehaviour
             return;
         }
 
+        DialogueController.Cancel();
         instance = Instantiate(prefab);
         DontDestroyOnLoad(instance.gameObject);
         instance.StartCoroutine(instance.Transition(scene));
@@ -47,6 +53,7 @@ public sealed class SceneTransition : MonoBehaviour
 
     private IEnumerator Transition(string scene)
     {
+        GameSfx.FadeOutAmbience(0.6f);
         HitStopController.Cancel();
         BlockInput();
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -59,8 +66,11 @@ public sealed class SceneTransition : MonoBehaviour
         CreateOverlay();
         previousScene.texture = screenTexture;
         if (SystemInfo.graphicsUVStartsAtTop)
+        {
             previousScene.uvRect = new Rect(0f, 1f, 1f, -1f);
+        }
 
+        GameSfx.Play(GameSfx.Cue.AM008_ZoneClose);
         yield return PlayVideo(irisIn);
         ShowFull();
         yield return new WaitForEndOfFrame();
@@ -77,21 +87,29 @@ public sealed class SceneTransition : MonoBehaviour
 
         if (operation == null)
         {
+            GameSfx.ResumeSceneAmbience();
             Finish();
             yield break;
         }
+
         yield return operation;
         yield return null;
         BlockInput();
         TimeShiftController shift = FindFirstObjectByType<TimeShiftController>();
         float deadline = Time.realtimeSinceStartup + 30f;
         while (shift != null && !shift.IsReady && Time.realtimeSinceStartup < deadline)
+        {
             yield return null;
+        }
+
         if (shift != null && !shift.IsReady)
+        {
             Debug.LogError("목적 씬의 과거·현재 초기화가 완료되지 않았습니다.", shift);
+        }
 
         previousScene.enabled = false;
         yield return new WaitForEndOfFrame();
+        GameSfx.Play(GameSfx.Cue.AM008_ZoneOpen);
         yield return PlayVideo(irisOut);
         Finish();
     }
@@ -116,7 +134,9 @@ public sealed class SceneTransition : MonoBehaviour
     private void LateUpdate()
     {
         if (!finished)
+        {
             Time.timeScale = 0f;
+        }
     }
 
     private void CreateOverlay()
@@ -171,7 +191,10 @@ public sealed class SceneTransition : MonoBehaviour
         player.Prepare();
         float deadline = Time.realtimeSinceStartup + 10f;
         while (!player.isPrepared && !videoFailed && Time.realtimeSinceStartup < deadline)
+        {
             yield return null;
+        }
+
         if (!player.isPrepared || videoFailed)
         {
             Debug.LogWarning("씬 전환 영상 준비 실패: " + clip.name, this);
@@ -181,16 +204,24 @@ public sealed class SceneTransition : MonoBehaviour
         player.Play();
         deadline = Time.realtimeSinceStartup + (float)clip.length + 5f;
         while (displayedFrame < 0 && !videoFailed && Time.realtimeSinceStartup < deadline)
+        {
             yield return null;
+        }
+
         if (displayedFrame < 0 || videoFailed)
+        {
             yield break;
+        }
 
         image.texture = videoTexture;
         image.material = videoMaterial;
         image.enabled = true;
         while (displayedFrame < (long)clip.frameCount - 1 && !videoFailed
             && Time.realtimeSinceStartup < deadline)
+        {
             yield return null;
+        }
+
         yield return new WaitForEndOfFrame();
     }
 
@@ -212,8 +243,11 @@ public sealed class SceneTransition : MonoBehaviour
         foreach (PlayerInputReader input in blockedInputs)
         {
             if (input != null)
+            {
                 input.enabled = true;
+            }
         }
+
         Time.timeScale = 1f;
         instance = null;
         Destroy(gameObject);
@@ -223,12 +257,16 @@ public sealed class SceneTransition : MonoBehaviour
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         if (player != null)
+        {
             player.Stop();
+        }
+
         if (videoTexture != null)
         {
             videoTexture.Release();
             Destroy(videoTexture);
         }
+
         if (screenTexture != null)
         {
             screenTexture.Release();

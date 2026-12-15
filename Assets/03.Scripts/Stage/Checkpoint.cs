@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 플레이어가 영역에 들어오면 체크포인트를 저장하고 활성 상태에 맞는 이미지를 표시한다.
-/// </summary>
-
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -15,36 +10,51 @@ public class Checkpoint : MonoBehaviour
     [SerializeField] private Sprite activeSprite;
     private readonly HashSet<Collider2D> occupants = new();
 
+    protected SpriteRenderer TargetSpriteRenderer => spriteRenderer;
+
     public Vector2 Position
     {
         get
         {
             if (safePosition != null)
+            {
                 return safePosition.position;
+            }
+
             return transform.position;
         }
     }
 
-    private void Awake()
+    protected virtual void Awake()
     {
         if (systemDirector == null)
+        {
             systemDirector = FindFirstObjectByType<SystemDirector>();
+        }
+
         if (spriteRenderer == null)
+        {
             spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+        }
     }
 
-    private void OnEnable()
+    protected virtual void OnEnable()
     {
         SetActivated(systemDirector != null && systemDirector.CurrentCheckpoint == this);
     }
 
-    public void SetActivated(bool activated)
+    public virtual void SetActivated(bool activated)
     {
         Sprite sprite = inactiveSprite;
         if (activated)
+        {
             sprite = activeSprite;
+        }
+
         if (spriteRenderer != null && sprite != null)
+        {
             spriteRenderer.sprite = sprite;
+        }
     }
 
     /// <summary>
@@ -55,12 +65,19 @@ public class Checkpoint : MonoBehaviour
         GameObject enteringObject = collision.gameObject;
 
         if (collision.attachedRigidbody != null)
+        {
             enteringObject = collision.attachedRigidbody.gameObject;
+        }
 
         if (!enteringObject.CompareTag("Player"))
+        {
             return;
+        }
+
         if (!occupants.Add(collision) || occupants.Count > 1)
+        {
             return;
+        }
 
         if (systemDirector == null)
         {
@@ -76,7 +93,7 @@ public class Checkpoint : MonoBehaviour
         occupants.Remove(collision);
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
         occupants.Clear();
     }

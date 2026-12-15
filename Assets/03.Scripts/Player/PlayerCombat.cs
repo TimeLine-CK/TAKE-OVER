@@ -1,34 +1,32 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-28
-/// 기능: 플레이어의 공격 입력, 타격 판정, 공격 애니메이션과 이펙트를 처리한다.
-/// </summary>
-
 using UnityEngine;
 using UnityEngine.Serialization;
 
 public sealed class PlayerCombat : MonoBehaviour
 {
-    [SerializeField] private Vector2 collideBoxSize = new(1.5f, 1f);            // 공격 판정 크기
-    [SerializeField] private LayerMask targetMask;                              // 공격할 대상 레이어
-    [FormerlySerializedAs("attackDamage")]
-    public int AttackDamage = 10;                                               // 기본 공격 피해량
-    [SerializeField] private PlayerAnimator animator;                           // 공격 애니메이션을 실행할 컴포넌트
-    [SerializeField] private GameObject slashEffectPrefab;                      // 생성할 베기 이펙트 프리팹
-    [SerializeField] private Vector2 slashEffectOffset = new(0.4f, 0.05f);      // 공격 주체 기준 이펙트 위치
-    [SerializeField, Range(0.1f, 2f)] private float slashEffectScale = 0.62f;   // 베기 이펙트 크기
-    [SerializeField, Range(1, 8)] private int slashEffectPoolSize = 4;          // 미리 생성할 베기 이펙트 수
+    private const float DefaultSlashEffectScale = 0.62f;
 
-    private PlayerInputReader inputReader;                                      // 공격 입력을 제공하는 컴포넌트
-    private PlayerMotor motor;                                                  // 현재 바라보는 방향을 제공하는 컴포넌트
-    private TimeShiftController timeShift;                                      // 시간 전환 준비 중 공격을 제한할 컴포넌트
-    private Rigidbody2D body;                                                   // 공격 판정 기준이 되는 물리 위치
-    private Camera mainCamera;                                                   // 마우스 좌표를 월드 좌표로 변환할 카메라
-    private SpriteRenderer playerRenderer;                                      // 이펙트 정렬 기준이 되는 렌더러
-    private CombatVfxFeedback vfxFeedback;                                      // 공격 화면 충격을 처리하는 컴포넌트
-    private float attackDebugRemaining;                                         // 공격 범위를 표시할 남은 시간
-    private Vector2 attackAimDirection = Vector2.right;                         // 현재 일반 공격 조준 방향
-    private SlashEffect[] slashEffects;                                         // 재사용할 베기 이펙트 목록
+    [SerializeField] private Vector2 collideBoxSize = new(1.5f, 1f); // 공격 판정 크기
+    [SerializeField] private LayerMask targetMask; // 공격할 대상 레이어
+    [FormerlySerializedAs("attackDamage")]
+    public int AttackDamage = 10; // 기본 공격 피해량
+    [SerializeField] private PlayerAnimator animator; // 공격 애니메이션을 실행할 컴포넌트
+    [SerializeField] private GameObject slashEffectPrefab; // 생성할 베기 이펙트 프리팹
+    [SerializeField] private Vector2 slashEffectOffset = new(0.4f, 0.05f); // 공격 주체 기준 이펙트 위치
+    [SerializeField, Range(0.1f, 2f)] private float slashEffectScale = DefaultSlashEffectScale;
+    [SerializeField, Range(1, 8)] private int slashEffectPoolSize = 4; // 미리 생성할 베기 이펙트 수
+
+    private PlayerInputReader inputReader; // 공격 입력을 제공하는 컴포넌트
+    private PlayerMotor motor; // 현재 바라보는 방향을 제공하는 컴포넌트
+    private TimeShiftController timeShift; // 시간 전환 준비 중 공격을 제한할 컴포넌트
+    private Rigidbody2D body; // 공격 판정 기준이 되는 물리 위치
+    private Camera mainCamera; // 마우스 좌표를 월드 좌표로 변환할 카메라
+    private SpriteRenderer playerRenderer; // 이펙트 정렬 기준이 되는 렌더러
+    private CombatVfxFeedback vfxFeedback; // 공격 화면 충격을 처리하는 컴포넌트
+    private float attackDebugRemaining; // 공격 범위를 표시할 남은 시간
+    private Vector2 attackAimDirection = Vector2.right; // 현재 일반 공격 조준 방향
+    private SlashEffect[] slashEffects; // 재사용할 베기 이펙트 목록
     private int consecutiveHits;
+    private bool slashArmed;
 
     /// <summary>
     /// 공격 처리에 필요한 플레이어 컴포넌트를 초기화한다.
@@ -47,6 +45,7 @@ public sealed class PlayerCombat : MonoBehaviour
         {
             animator = GetComponentInChildren<PlayerAnimator>();
         }
+
         Debug.Assert(animator != null, "PlayerCombat의 PlayerAnimator를 찾지 못했습니다.", this);
         CreateSlashEffectPool();
     }
@@ -57,11 +56,16 @@ public sealed class PlayerCombat : MonoBehaviour
     private void Update()
     {
         if (HitStopController.IsActive || Time.timeScale <= 0f)
+        {
             return;
+        }
+
         if (inputReader.ConsumeAttackPressed())
         {
             if (timeShift == null || !timeShift.IsPreparing)
+            {
                 Attack(GetPointerAimDirection());
+            }
         }
 
         if (attackDebugRemaining > 0f)
@@ -76,6 +80,7 @@ public sealed class PlayerCombat : MonoBehaviour
     /// </summary>
     private void Attack(Vector2 direction)
     {
+        GameSfx.Play(GameSfx.Cue.CB001_AttackStart);
         if (Mathf.Abs(direction.x) < 0.0001f)
         {
             direction = Vector2.right * motor.FacingDirection;
@@ -84,10 +89,8 @@ public sealed class PlayerCombat : MonoBehaviour
         attackAimDirection = Vector2.right * Mathf.Sign(direction.x);
         motor.ApplyFacing(attackAimDirection.x);
 
+        slashArmed = true;
         animator.PlayAttack();
-
-        SpawnSlashEffect();
-        vfxFeedback?.Pulse(attackAimDirection, 0.55f);
 
         Vector2 attackCenter = GetAttackCenter();
         attackDebugRemaining = 0.15f;
@@ -113,7 +116,9 @@ public sealed class PlayerCombat : MonoBehaviour
         Vector2 pointerWorld = mainCamera.ScreenToWorldPoint(inputReader.PointerPosition);
         float horizontalOffset = pointerWorld.x - body.position.x;
         if (Mathf.Abs(horizontalOffset) > 0.0001f)
+        {
             return Vector2.right * Mathf.Sign(horizontalOffset);
+        }
 
         return Vector2.right * motor.FacingDirection;
     }
@@ -135,16 +140,22 @@ public sealed class PlayerCombat : MonoBehaviour
             consecutiveHits = 0;
             return;
         }
+
         RollingCarrier carrier = hit.GetComponentInParent<RollingCarrier>();
         if (carrier != null)
         {
             consecutiveHits = 0;
             carrier.Hit(attackAimDirection);
+            GameSfx.Play(GameSfx.Cue.CB005_EnvHit);
             return;
         }
+
         Health target = hit.GetComponentInParent<Health>();
         if (target == null || target.IsDead)
+        {
             return;
+        }
+
         consecutiveHits++;
         HitStopType hitType = HitStopType.Normal;
         if (consecutiveHits >= 3)
@@ -152,15 +163,35 @@ public sealed class PlayerCombat : MonoBehaviour
             hitType = HitStopType.Strong;
             consecutiveHits = 0;
         }
+
+        GameSfx.Cue hitCue = GameSfx.Cue.CB002_AttackHit;
+        if (target.TryGetComponent<RobotEnemy>(out _))
+        {
+            hitCue = GameSfx.Cue.CB002_RobotHit;
+        }
+        else if (target.TryGetComponent<TurretController>(out _))
+        {
+            hitCue = GameSfx.Cue.CB005_EnvHit;
+        }
+
+        GameSfx.Play(hitCue);
         target.TakeDamage(AttackDamage, DamageSource.Player, hitType);
     }
 
     public void ClearEffects()
     {
+        slashArmed = false;
         if (slashEffects != null)
+        {
             foreach (SlashEffect effect in slashEffects)
+            {
                 if (effect != null && effect.IsPlaying)
+                {
                     effect.Clear();
+                }
+            }
+        }
+
         vfxFeedback?.Clear();
         attackDebugRemaining = 0f;
     }
@@ -174,8 +205,17 @@ public sealed class PlayerCombat : MonoBehaviour
     /// <summary>
     /// 공격 방향을 유지하며 플레이어를 따라가는 베기 이펙트를 재생한다.
     /// </summary>
-    private void SpawnSlashEffect()
+    public void PlayAttackSwing()
     {
+        if (!isActiveAndEnabled || !slashArmed)
+        {
+            return;
+        }
+
+        float facing = motor.FacingDirection;
+        Vector2 direction = Vector2.right * facing;
+        vfxFeedback?.Pulse(direction, 0.55f);
+
         if (slashEffects == null)
         {
             return;
@@ -187,13 +227,11 @@ public sealed class PlayerCombat : MonoBehaviour
             return;
         }
 
-        Vector2 scale = new(
-            Mathf.Abs(transform.lossyScale.x),
-            Mathf.Abs(transform.lossyScale.y)
+        Vector2 offset = new(
+            slashEffectOffset.x * Mathf.Abs(transform.lossyScale.x) * facing,
+            slashEffectOffset.y * Mathf.Abs(transform.lossyScale.y)
         );
-        Vector2 perpendicular = new(-attackAimDirection.y, attackAimDirection.x);
-        Vector2 offset = attackAimDirection * slashEffectOffset.x * scale.x
-            + perpendicular * slashEffectOffset.y * scale.y;
+        Vector2 scale = collideBoxSize * (slashEffectScale / DefaultSlashEffectScale);
 
         int sortingLayer = 0;
         int sortingOrder = 0;
@@ -206,8 +244,8 @@ public sealed class PlayerCombat : MonoBehaviour
         effect.Play(
             transform,
             offset,
-            scale * slashEffectScale,
-            attackAimDirection,
+            scale,
+            direction,
             sortingLayer,
             sortingOrder
         );
@@ -277,7 +315,9 @@ public sealed class PlayerCombat : MonoBehaviour
     {
         Vector2 position = transform.position;
         if (body != null)
+        {
             position = body.position;
+        }
 
         return position + attackAimDirection * collideBoxSize.x * 0.5f;
     }
@@ -314,6 +354,7 @@ public sealed class PlayerCombat : MonoBehaviour
         {
             direction = currentMotor.FacingDirection;
         }
+
         Vector2 attackCenter = (Vector2)transform.position
             + Vector2.right * direction * collideBoxSize.x * 0.5f;
 

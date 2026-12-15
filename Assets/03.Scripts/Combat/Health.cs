@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-27
-/// 기능: 전투 대상의 체력, 피해와 사망 상태를 관리한다.
-/// </summary>
-
 using System;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -18,12 +13,12 @@ public enum DamageSource
 public sealed class Health : MonoBehaviour
 {
     [FormerlySerializedAs("maximumHealth")]
-    public int MaximumHealth = 100;  // 최대 체력
-    public event Action Died;           // 체력이 모두 소진됐을 때 전달하는 이벤트
+    public int MaximumHealth = 100;
+    public event Action Died; // 체력이 모두 소진됐을 때 전달하는 이벤트
     public event Action<DamageSource> Damaged; // 실제 피해를 받은 원인을 전달하는 이벤트
     public event Action Restored; // 체크포인트 상태를 적용했을 때 전달하는 이벤트
 
-    public int CurrentHealth // 현재 체력
+    public int CurrentHealth
     {
         get
         {
@@ -31,10 +26,12 @@ public sealed class Health : MonoBehaviour
             {
                 return currentHealth;
             }
+
             return MaximumHealth;
         }
     }
-    public bool IsDead => CurrentHealth <= 0f;          // 사망 여부
+
+    public bool IsDead => CurrentHealth <= 0f;
     private int currentHealth;
     private bool initialized;
 
@@ -69,24 +66,38 @@ public sealed class Health : MonoBehaviour
         HitStopType hitType = HitStopType.Normal, float knockbackDirection = 0f)
     {
         if (IsDead || damage <= 0f)
+        {
             return;
+        }
 
         currentHealth = Mathf.Max(0, CurrentHealth - damage);
         initialized = true;
         bool died = IsDead;
         if (CompareTag("Player"))
+        {
+            GameSfx.Play(died ? GameSfx.Cue.PL015_Death : GameSfx.Cue.PL014_Hurt);
             HitStopController.Request(HitStopType.PlayerHit);
+        }
         else if (source == DamageSource.Player)
         {
             if (died)
+            {
                 hitType = HitStopType.Kill;
+            }
+
             HitStopController.Request(hitType);
         }
+
         if (!died && knockbackDirection != 0f && TryGetComponent(out PlayerMotor motor))
+        {
             motor.ApplyHitKnockback(knockbackDirection);
+        }
+
         Damaged?.Invoke(source);
 
         if (died)
+        {
             Died?.Invoke();
+        }
     }
 }

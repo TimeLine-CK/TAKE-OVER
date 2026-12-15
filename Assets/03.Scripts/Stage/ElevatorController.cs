@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 엘리베이터의 목적지 선택과 세이브포인트에서의 복귀 메뉴를 처리한다.
-/// </summary>
-
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -27,25 +22,52 @@ public sealed class ElevatorController : Interactable
     [SerializeField] private bool returnToHubOnly; // 세이브포인트 복귀 메뉴
     [SerializeField] private string hubScene = "G_Pr_1";
 
+    [SerializeField] private SpriteRenderer chargeIndicator;
+    [SerializeField] private Sprite inactiveSprite;
+    [SerializeField] private Sprite activeSprite;
+    [SerializeField] private SolarBattery[] batteries = System.Array.Empty<SolarBattery>();
+    [SerializeField] private UVBattery[] uvBatteries = System.Array.Empty<UVBattery>();
+
     private PlayerInteractor currentPlayer;
     private PlayerInputReader playerInput;
     private Health playerHealth;
+    private TimeShiftController playerTimeShift;
     private InputAction cancelAction;
     private bool inputWasEnabled;
     private int selectedDestination;
 
     private void Awake()
     {
+        GameSfx.ExcludeButton(InfraredButton);
+        GameSfx.ExcludeButton(UltravioletButton);
+        GameSfx.ExcludeButton(SewerButton);
+        GameSfx.ExcludeButton(TravelButton);
+
         if (InfraredButton != null)
+        {
             InfraredButton.onClick.AddListener(SelectInfrared);
+        }
+
         if (UltravioletButton != null)
+        {
             UltravioletButton.onClick.AddListener(SelectUltraviolet);
+        }
+
         if (SewerButton != null)
+        {
             SewerButton.onClick.AddListener(SelectSewer);
+        }
+
         if (CloseButton != null)
+        {
             CloseButton.onClick.AddListener(Close);
+        }
+
         if (TravelButton != null)
+        {
             TravelButton.onClick.AddListener(TravelSelected);
+        }
+
         Close();
     }
 
@@ -63,35 +85,109 @@ public sealed class ElevatorController : Interactable
 
     private void Refresh()
     {
+        if (chargeIndicator != null)
+        {
+            bool charged = AreBatteriesCharged();
+            chargeIndicator.sprite = charged ? activeSprite : inactiveSprite;
+            if (!charged && Menu != null && Menu.activeSelf)
+            {
+                Close();
+            }
+        }
+
         if (SewerOption != null)
+        {
             SewerOption.SetActive(!returnToHubOnly && StageProgress.SewerUnlocked);
+        }
+
         if (returnToHubOnly && UltravioletButton != null)
+        {
             UltravioletButton.gameObject.SetActive(false);
+        }
+
         if (selectedDestination == 2 && !StageProgress.SewerUnlocked)
+        {
             selectedDestination = 0;
+        }
+
         RefreshSelection();
     }
 
     public override bool CanInteract(TimeFlag flag)
     {
-        return (returnToHubOnly || flag == TimeFlag.Present) && base.CanInteract(flag);
+        if (!returnToHubOnly && flag == TimeFlag.Past)
+        {
+            return base.CanInteract(TimeFlag.Present);
+        }
+
+        return base.CanInteract(flag)
+            && (AreBatteriesCharged() || (chargeIndicator == null && !HasBatteries));
+    }
+
+    private bool HasBatteries => batteries?.Length > 0 || uvBatteries?.Length > 0;
+
+    private bool AreBatteriesCharged()
+    {
+        if (!HasBatteries)
+        {
+            return false;
+        }
+
+        foreach (SolarBattery battery in batteries ?? System.Array.Empty<SolarBattery>())
+        {
+            if (battery == null || !battery.IsFullyCharged)
+            {
+                return false;
+            }
+        }
+
+        foreach (UVBattery battery in uvBatteries ?? System.Array.Empty<UVBattery>())
+        {
+            if (battery == null || !battery.IsFullyCharged)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public override void Interact(PlayerInteractor player)
     {
         TimeFlag flag = TimeFlag.Present;
-        if (player != null && player.TryGetComponent(out TimeShiftController shift))
+        TimeShiftController shift = player != null ? player.GetComponent<TimeShiftController>() : null;
+        if (shift != null)
+        {
             flag = shift.CurrentFlag;
-        if (!CanInteract(flag) || Menu == null || Menu.activeSelf)
+        }
+
+        if (!CanInteract(flag))
+        {
             return;
+        }
+
+        if (!returnToHubOnly && flag == TimeFlag.Past)
+        {
+            FindFirstObjectByType<SystemDirector>()?.ShowMessage("현재에서 상호작용할 수 있습니다.");
+            return;
+        }
+
+        if (Menu == null || Menu.activeSelf)
+        {
+            return;
+        }
 
         currentPlayer = player;
+        playerTimeShift = shift;
         if (player != null)
         {
             playerInput = player.GetComponent<PlayerInputReader>();
             playerHealth = player.GetComponent<Health>();
             if (playerHealth != null)
+            {
                 playerHealth.Died += Close;
+            }
+
             if (playerInput != null)
             {
                 inputWasEnabled = playerInput.enabled;
@@ -102,6 +198,12 @@ public sealed class ElevatorController : Interactable
         selectedDestination = 0;
         Refresh();
         Menu.SetActive(true);
+        GameSfx.Play(GameSfx.Cue.UI007_PopupOpen);
+        if (!returnToHubOnly)
+        {
+            GameSfx.PlayAt(GameSfx.Cue.EN001_ElevatorCall, transform.position);
+        }
+
         if (EventSystem.current != null)
         {
             var module = EventSystem.current.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
@@ -109,20 +211,31 @@ public sealed class ElevatorController : Interactable
             {
                 cancelAction = module.cancel.action;
                 if (cancelAction != null)
+                {
                     cancelAction.performed += OnCancel;
+                }
             }
+
             if (InfraredButton != null)
+            {
                 EventSystem.current.SetSelectedGameObject(InfraredButton.gameObject);
+            }
         }
     }
 
     public void Close()
     {
         if (cancelAction != null)
+        {
             cancelAction.performed -= OnCancel;
+        }
+
         cancelAction = null;
         if (playerHealth != null)
+        {
             playerHealth.Died -= Close;
+        }
+
         playerHealth = null;
         if (Menu != null)
         {
@@ -131,13 +244,18 @@ public sealed class ElevatorController : Interactable
             {
                 EventSystem.current.SetSelectedGameObject(null);
             }
+
             Menu.SetActive(false);
         }
 
         if (playerInput != null)
+        {
             playerInput.enabled = inputWasEnabled;
+        }
+
         playerInput = null;
         currentPlayer = null;
+        playerTimeShift = null;
         inputWasEnabled = false;
     }
 
@@ -149,16 +267,30 @@ public sealed class ElevatorController : Interactable
     private void Update()
     {
         if (Menu == null || !Menu.activeSelf)
+        {
             return;
+        }
+
         if (currentPlayer == null)
+        {
             return;
+        }
+
         if (!currentPlayer.gameObject.activeInHierarchy)
         {
             Close();
             return;
         }
-        if (!returnToHubOnly && currentPlayer.TryGetComponent(out TimeShiftController shift) && shift.CurrentFlag != TimeFlag.Present)
+
+        if (!returnToHubOnly && playerTimeShift != null && playerTimeShift.CurrentFlag != TimeFlag.Present)
+        {
             Close();
+        }
+    }
+
+    private void LateUpdate()
+    {
+        GameSfx.Loop(this, GameSfx.Cue.EN012_CoreDevice, transform.position);
     }
 
     public void SelectInfrared()
@@ -174,11 +306,18 @@ public sealed class ElevatorController : Interactable
     public void SelectSewer()
     {
         if (!returnToHubOnly && StageProgress.SewerUnlocked)
+        {
             SelectDestination(2);
+        }
     }
 
     private void SelectDestination(int index)
     {
+        if (index != selectedDestination)
+        {
+            GameSfx.Play(GameSfx.Cue.UI008_DestinationMove);
+        }
+
         selectedDestination = index;
         RefreshSelection();
     }
@@ -188,20 +327,29 @@ public sealed class ElevatorController : Interactable
         for (int i = 0; i < selectionHighlights.Length; i++)
         {
             if (selectionHighlights[i] != null)
+            {
                 selectionHighlights[i].SetActive(i == selectedDestination);
+            }
         }
 
         if (TravelButton != null)
         {
             string scene = InfraredScene;
             if (returnToHubOnly)
+            {
                 scene = hubScene;
+            }
             else if (selectedDestination == 1)
+            {
                 scene = UltravioletScene;
+            }
             else if (selectedDestination == 2)
+            {
                 scene = SewerScene;
+            }
+
             TravelButton.interactable = !string.IsNullOrWhiteSpace(scene)
-                && Application.CanStreamedLevelBeLoaded(scene);
+                            && Application.CanStreamedLevelBeLoaded(scene);
         }
     }
 
@@ -211,33 +359,50 @@ public sealed class ElevatorController : Interactable
     public void TravelSelected()
     {
         if (Menu == null || !Menu.activeInHierarchy)
+        {
             return;
+        }
+
         if (selectedDestination == 0)
+        {
             GoInfrared();
+        }
         else if (selectedDestination == 1)
+        {
             GoUltraviolet();
+        }
         else if (selectedDestination == 2)
+        {
             GoSewer();
+        }
     }
 
     public void GoInfrared()
     {
         if (returnToHubOnly)
+        {
             Travel(hubScene);
+        }
         else
+        {
             Travel(InfraredScene);
+        }
     }
 
     public void GoUltraviolet()
     {
         if (!returnToHubOnly)
+        {
             Travel(UltravioletScene);
+        }
     }
 
     public void GoSewer()
     {
         if (!returnToHubOnly && StageProgress.SewerUnlocked)
+        {
             Travel(SewerScene);
+        }
     }
 
     private void Travel(string scene)
@@ -246,11 +411,15 @@ public sealed class ElevatorController : Interactable
         {
             var director = FindFirstObjectByType<SystemDirector>();
             if (director != null)
+            {
                 director.ShowMessage("이동할 씬을 설정해 주세요.");
+            }
+
             Debug.LogWarning("엘리베이터 목적지 씬을 확인해 주세요: " + scene, this);
             return;
         }
 
+        GameSfx.Play(GameSfx.Cue.UI002_Confirm);
         Close();
         HitStopController.Cancel();
         Time.timeScale = 1;

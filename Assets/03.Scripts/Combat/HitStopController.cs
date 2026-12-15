@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-27
-/// 기능: 실제 경과 시간으로 타격 정지를 관리하고 정지 전의 게임 속도를 복원한다.
-/// </summary>
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -40,6 +35,7 @@ public sealed class HitStopController : MonoBehaviour
             Destroy(this);
             return;
         }
+
         instance = this;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
     }
@@ -50,38 +46,59 @@ public sealed class HitStopController : MonoBehaviour
     public static void Request(HitStopType type)
     {
         if (!Application.isPlaying)
+        {
             return;
+        }
+
         if (instance == null)
         {
             GameObject host = new("Hit Stop");
             host.AddComponent<HitStopController>();
         }
+
         if (!instance.isActiveAndEnabled)
+        {
             return;
+        }
+
         if (!instance.isActive && Time.timeScale <= 0f)
+        {
             return;
+        }
 
         float duration = instance.NormalDuration;
         if (type == HitStopType.Strong)
+        {
             duration = instance.StrongDuration;
+        }
         else if (type == HitStopType.Critical)
+        {
             duration = instance.CriticalDuration;
+        }
         else if (type == HitStopType.Kill)
+        {
             duration = instance.KillDuration;
+        }
         else if (type == HitStopType.PlayerHit)
+        {
             duration = instance.PlayerHitDuration;
+        }
 
         double now = Time.realtimeSinceStartupAsDouble;
         if (!instance.isActive)
         {
             if (duration <= 0f)
+            {
                 return;
+            }
+
             instance.previousTimeScale = Time.timeScale;
             instance.startedAt = now;
             instance.endsAt = now;
             instance.isActive = true;
             Time.timeScale = 0f;
         }
+
         instance.endsAt = System.Math.Min(instance.startedAt + Mathf.Max(0f, instance.MaximumDuration),
             System.Math.Max(instance.endsAt, now + Mathf.Max(0f, duration)));
     }
@@ -89,16 +106,23 @@ public sealed class HitStopController : MonoBehaviour
     private void Update()
     {
         if (isActive && Time.realtimeSinceStartupAsDouble >= endsAt)
+        {
             Cancel();
+        }
     }
 
     public static void Cancel()
     {
         if (instance == null || !instance.isActive)
+        {
             return;
+        }
+
         instance.isActive = false;
         if (Time.timeScale == 0f)
+        {
             Time.timeScale = instance.previousTimeScale;
+        }
     }
 
     private void OnSceneUnloaded(Scene scene)
@@ -109,13 +133,18 @@ public sealed class HitStopController : MonoBehaviour
     private void OnDisable()
     {
         if (instance == this)
+        {
             Cancel();
+        }
     }
 
     private void OnDestroy()
     {
         if (instance != this)
+        {
             return;
+        }
+
         Cancel();
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         instance = null;

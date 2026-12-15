@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-04
-/// 기능: 현재와 과거 월드를 준비하고 입력에 따라 플레이어의 시점을 전환한다.
-/// </summary>
-
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,42 +5,46 @@ using UnityEngine.SceneManagement;
 
 public sealed class TimeShiftController : MonoBehaviour
 {
-    [SerializeField] private string pastSceneName;                         // Additive로 불러올 과거 씬 이름
-    [SerializeField] private float preparationDuration = 1.5f;             // 입력 후 실제 전환까지 걸리는 시간
-    [SerializeField] private PlayerInputReader inputReader;                // 시간 전환 입력을 전달하는 컴포넌트
-    [SerializeField] private Rigidbody2D playerRd;                          // 동일한 좌표를 유지할 플레이어 물리 객체
-    [SerializeField] private Collider2D playerCollider;                     // 전환 위치의 충돌 여부를 검사할 콜라이더
-    [SerializeField] private TimeFlagWolrdRoot presentWorld;                // 현재 시점의 월드 루트
-    [SerializeField] private LayerMask destinationObstacleMask;             // 시점 전환을 막는 지형 레이어
-    [SerializeField] private TimeShiftVfxPlayer shiftVfxPlayer;              // 화면 전환 영상을 재생하는 컴포넌트
-    [SerializeField] private Material previewMaterial;                     // 다른 시대 지형의 점선 머티리얼
-    [SerializeField] private float previewLineWidth = 0.04f;                // 점선 두께
-    [SerializeField] private float previewDashLength = 0.18f;               // 점선 한 조각의 길이
-    [SerializeField] private float previewGapLength = 0.12f;                // 점선 조각 사이의 간격
+    [SerializeField] private string pastSceneName; // Additive로 불러올 과거 씬 이름
+    [SerializeField] private float preparationDuration = 1.5f; // 입력 후 실제 전환까지 걸리는 시간
+    [SerializeField] private PlayerInputReader inputReader; // 시간 전환 입력을 전달하는 컴포넌트
+    [SerializeField] private Rigidbody2D playerRd; // 동일한 좌표를 유지할 플레이어 물리 객체
+    [SerializeField] private Collider2D playerCollider; // 전환 위치의 충돌 여부를 검사할 콜라이더
+    [SerializeField] private TimeFlagWolrdRoot presentWorld; // 현재 시점의 월드 루트
+    [SerializeField] private LayerMask destinationObstacleMask; // 시점 전환을 막는 지형 레이어
+    [SerializeField] private TimeShiftVfxPlayer shiftVfxPlayer; // 화면 전환 영상을 재생하는 컴포넌트
+    [SerializeField] private Material previewMaterial; // 다른 시대 지형의 점선 머티리얼
+    [SerializeField] private float previewLineWidth = 0.04f; // 점선 두께
+    [SerializeField] private float previewDashLength = 0.18f; // 점선 한 조각의 길이
+    [SerializeField] private float previewGapLength = 0.12f; // 점선 조각 사이의 간격
 
-    public bool IsPreparing => isPreparing;                               // 공격과 상호작용을 제한할 준비 상태
-    public TimeFlag CurrentFlag => currentFlag;                           // 상호작용에 적용할 현재 시대
-    public bool IsReady => isReady;                                       // 시대별 월드 준비 완료 여부
-    public event System.Action WorldsReady;                               // 두 시대의 준비가 끝났을 때 호출하는 이벤트
+    public bool IsPreparing => isPreparing; // 공격과 상호작용을 제한할 준비 상태
+    public bool IsTransitioning => isTransitioning; // 화면 연출이 끝날 때까지 유지되는 전환 상태
+    public TimeFlag CurrentFlag => currentFlag; // 상호작용에 적용할 현재 시대
+    public bool IsReady => isReady; // 시대별 월드 준비 완료 여부
+    public event System.Action WorldsReady; // 두 시대의 준비가 끝났을 때 호출하는 이벤트
 
-    public event System.Action<TimeFlag> WorldChanged;                     // 시대가 변경되면 외형을 갱신하는 이벤트
+    public event System.Action<TimeFlag> WorldChanged; // 시대가 변경되면 외형을 갱신하는 이벤트
 
-    private TimeFlag currentFlag = TimeFlag.Present;                        // 현재 활성화된 시점
-    private TimeFlagWolrdRoot pastWorld;                                    // 과거 시점의 월드 루트
-    private bool isReady;                                                   // 과거 씬 준비 완료 여부
-    private bool isPreparing;                                               // 시점 전환 준비 중 여부
-    private bool isTransitioning;                                          // 준비 또는 전환 연출 진행 여부
-    private Coroutine transitionRoutine;                                  // 적 피격으로 취소할 전환 코루틴
-    private TimeWorldPreview presentPreview;                               // 현재 지형의 외곽 미리보기
-    private TimeWorldPreview pastPreview;                                  // 과거 지형의 외곽 미리보기
-    private Health playerHealth;                                          // 끼임 사망을 처리할 체력 컴포넌트
-    private readonly Collider2D[] obstacleHits = new Collider2D[16];        // 목적 시대의 장애물 검사 결과
-    private readonly HashSet<Collider2D> existingObstacles = new();         // 전환 전부터 접촉하던 지형
+    private TimeFlag currentFlag = TimeFlag.Present; // 현재 활성화된 시점
+    private TimeFlagWolrdRoot pastWorld; // 과거 시점의 월드 루트
+    private bool isReady; // 과거 씬 준비 완료 여부
+    private bool isPreparing; // 시점 전환 준비 중 여부
+    private bool isTransitioning; // 준비 또는 전환 연출 진행 여부
+    private Coroutine transitionRoutine; // 적 피격으로 취소할 전환 코루틴
+    private TimeWorldPreview presentPreview; // 현재 지형의 외곽 미리보기
+    private TimeWorldPreview pastPreview; // 과거 지형의 외곽 미리보기
+    private Health playerHealth; // 끼임 사망을 처리할 체력 컴포넌트
+    private readonly Collider2D[] obstacleHits = new Collider2D[16]; // 목적 시대의 장애물 검사 결과
+    private readonly HashSet<Collider2D> existingObstacles = new(); // 전환 전부터 접촉하던 지형
 
     public TimeFlagWolrdRoot GetWorld(TimeFlag flag)
     {
         if (flag == TimeFlag.Present)
+        {
             return presentWorld;
+        }
+
         return pastWorld;
     }
 
@@ -55,7 +54,10 @@ public sealed class TimeShiftController : MonoBehaviour
     public void RestoreWorld(TimeFlag flag)
     {
         if (!isReady)
+        {
             return;
+        }
+
         StopAllCoroutines();
         shiftVfxPlayer?.StopPlayback();
         transitionRoutine = null;
@@ -80,10 +82,14 @@ public sealed class TimeShiftController : MonoBehaviour
     private void OnEnable()
     {
         if (playerHealth != null)
+        {
             playerHealth.Damaged += OnDamaged;
+        }
 
         if (isReady)
+        {
             UpdatePreviews();
+        }
     }
 
     private PlayerMotor motor;
@@ -96,20 +102,41 @@ public sealed class TimeShiftController : MonoBehaviour
         if (isReady && previewMaterial != null)
         {
             if (motor == null)
+            {
                 motor = GetComponent<PlayerMotor>();
+            }
+
             Collider2D support = motor != null ? motor.GroundCollider : null;
             if (support != null && support.transform.IsChildOf(GetWorld(currentFlag).transform))
+            {
                 warning = support;
+            }
+        }
+
+        if (warning == null)
+        {
+            platformWarning?.SetVisible(false);
+            return;
         }
 
         if (warning == highlightedPlatform)
+        {
+            platformWarning?.SetVisible(true);
             return;
+        }
+
         ClearPlatformWarning();
         if (warning != null)
         {
             highlightedPlatform = warning;
+            Color warningColor = new(0.05f, 0.85f, 1f, 1f);
+            if (currentFlag == TimeFlag.Past)
+            {
+                warningColor = new Color(1f, 0.95f, 0.05f, 1f);
+            }
+
             platformWarning = new TimeWorldPreview(warning.transform, destinationObstacleMask, previewMaterial,
-                previewLineWidth, previewDashLength, previewGapLength, warning, new Color(1f, 0.95f, 0.05f, 1f));
+                            previewLineWidth, previewDashLength, previewGapLength, warning, warningColor);
             platformWarning.SetVisible(true);
         }
     }
@@ -136,7 +163,9 @@ public sealed class TimeShiftController : MonoBehaviour
     private IEnumerator Start()
     {
         if (!ValidateReferences())
+        {
             yield break;
+        }
 
         yield return LoadPastScene();
     }
@@ -144,7 +173,9 @@ public sealed class TimeShiftController : MonoBehaviour
     private void Update()
     {
         if (!inputReader.ConsumeTimeShiftPressed())
+        {
             return;
+        }
 
         TryStartTimeShift();
     }
@@ -155,7 +186,9 @@ public sealed class TimeShiftController : MonoBehaviour
     public bool TryStartTimeShift()
     {
         if (!isActiveAndEnabled || !isReady || isTransitioning || playerHealth.IsDead)
+        {
             return false;
+        }
 
         HitStopController.Cancel();
         GetComponent<PlayerCombat>()?.ClearEffects();
@@ -169,10 +202,14 @@ public sealed class TimeShiftController : MonoBehaviour
     private void OnDamaged(DamageSource source)
     {
         if (source != DamageSource.Enemy || !isPreparing)
+        {
             return;
+        }
 
         if (transitionRoutine != null)
+        {
             StopCoroutine(transitionRoutine);
+        }
 
         transitionRoutine = null;
         isPreparing = false;
@@ -189,7 +226,9 @@ public sealed class TimeShiftController : MonoBehaviour
         isTransitioning = true;
 
         if (preparationDuration > 0f)
+        {
             yield return new WaitForSeconds(preparationDuration);
+        }
 
         if (shiftVfxPlayer != null)
         {
@@ -211,7 +250,9 @@ public sealed class TimeShiftController : MonoBehaviour
     private void OnDisable()
     {
         if (playerHealth != null)
+        {
             playerHealth.Damaged -= OnDamaged;
+        }
 
         StopAllCoroutines();
         transitionRoutine = null;
@@ -222,7 +263,9 @@ public sealed class TimeShiftController : MonoBehaviour
         pastPreview?.SetVisible(false);
 
         if (shiftVfxPlayer != null)
+        {
             shiftVfxPlayer.StopPlayback();
+        }
     }
 
     /// <summary>
@@ -265,6 +308,7 @@ public sealed class TimeShiftController : MonoBehaviour
         {
             Debug.LogWarning("TimeShiftController에 점선 미리보기 머티리얼이 설정되지 않았습니다.", this);
         }
+
         isReady = true;
         WorldChanged?.Invoke(currentFlag);
         UpdatePreviews();
@@ -299,7 +343,9 @@ public sealed class TimeShiftController : MonoBehaviour
         currentWorld.SetWorldActive(false);
         destinationWorld.SetWorldActive(true);
         currentFlag = destinationFlag;
-        GameSfx.Play(GameSfx.Cue.TimeTransition);
+        GameSfx.Play(destinationFlag == TimeFlag.Past
+            ? GameSfx.Cue.TM001_ShiftToPast
+            : GameSfx.Cue.TM002_ShiftToPresent);
         isPreparing = false;
         WorldChanged?.Invoke(currentFlag);
         UpdatePreviews();
@@ -323,7 +369,9 @@ public sealed class TimeShiftController : MonoBehaviour
         existingObstacles.Clear();
         int count = FindOverlappingObstacles();
         for (int index = 0; index < count; index++)
+        {
             existingObstacles.Add(obstacleHits[index]);
+        }
     }
 
     /// <summary>
@@ -337,10 +385,16 @@ public sealed class TimeShiftController : MonoBehaviour
             Collider2D obstacle = obstacleHits[index];
             if (obstacle == playerCollider || obstacle.transform.IsChildOf(transform)
                 || existingObstacles.Contains(obstacle))
+            {
                 continue;
+            }
+
             if (playerCollider.Distance(obstacle).distance < -0.02f)
+            {
                 return true;
+            }
         }
+
         return false;
     }
 
@@ -383,7 +437,9 @@ public sealed class TimeShiftController : MonoBehaviour
             foreach (TimeFlagWolrdRoot worldRoot in worldRoots)
             {
                 if (worldRoot.TimeFlag == targetFlag)
+                {
                     return worldRoot;
+                }
             }
         }
 
@@ -400,6 +456,7 @@ public sealed class TimeShiftController : MonoBehaviour
             Debug.LogError("TimeShiftController의 지형 레이어가 설정되지 않았습니다.", this);
             return false;
         }
+
         if (inputReader == null || playerRd == null || playerCollider == null || presentWorld == null || playerHealth == null)
         {
             Debug.LogError("TimeShiftController의 필수 참조가 설정되지 않았습니다.", this);

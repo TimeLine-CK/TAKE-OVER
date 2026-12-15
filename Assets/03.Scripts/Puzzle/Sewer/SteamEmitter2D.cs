@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 분출 방향에 맞춘 삼각형 증기와 피해 범위를 같은 크기로 맞춘다.
-/// </summary>
-
 using UnityEngine;
 
 [RequireComponent(typeof(GasArea), typeof(PolygonCollider2D))]
@@ -13,11 +8,21 @@ public sealed class SteamEmitter2D : MonoBehaviour
     public float DirectionAngle = 90f;
 
     [SerializeField] private Transform steamVisual;
+    private GasArea gasArea;
 
     private void Awake()
     {
+        gasArea = GetComponent<GasArea>();
         RebuildShape();
         Debug.Assert(steamVisual != null, "SteamEmitter2D의 Steam Visual을 연결하세요.", this);
+    }
+
+    private void LateUpdate()
+    {
+        if (gasArea.isActiveAndEnabled && gasArea.IsLeaking)
+        {
+            GameSfx.Loop(this, GameSfx.Cue.SW_Vent, transform.position);
+        }
     }
 
     private void OnValidate()
@@ -32,7 +37,9 @@ public sealed class SteamEmitter2D : MonoBehaviour
     {
         PolygonCollider2D polygon = GetComponent<PolygonCollider2D>();
         if (polygon == null)
+        {
             return;
+        }
 
         float length = Mathf.Max(0.01f, Length);
         float halfWidth = length * Mathf.Tan(Mathf.Clamp(SpreadAngle, 1f, 170f) * Mathf.Deg2Rad * 0.5f);
@@ -50,7 +57,9 @@ public sealed class SteamEmitter2D : MonoBehaviour
 
         BoxCollider2D box = GetComponent<BoxCollider2D>();
         if (box != null)
+        {
             box.enabled = false;
+        }
 
         if (steamVisual != null)
         {

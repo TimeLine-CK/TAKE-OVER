@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 장치의 상호작용 안내와 조작 가능한 시대를 정의한다.
-/// </summary>
-
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -16,11 +11,13 @@ public class Interactable : MonoBehaviour
     }
 
     [SerializeField] private InteractionEra allowedEra = InteractionEra.Both; // 조작 가능한 시대
-    [SerializeField] private string prompt = "Interact";                      // 상호작용 안내 문구
-    [SerializeField] private UnityEvent onInteract = new();                    // F 입력으로 호출할 장치 동작
+    [SerializeField] private string prompt = "Interact"; // 상호작용 안내 문구
+    [SerializeField] private UnityEvent onInteract = new(); // F 입력으로 호출할 장치 동작
+    [SerializeField] private Transform feedbackAnchor;
 
     public string Prompt => prompt;
     public InteractionEra AllowedEra => allowedEra;
+    public Transform FeedbackAnchor => feedbackAnchor;
 
     /// <summary>
     /// 현재 시대에서 사용할 수 있는 조작 안내를 반환한다.
@@ -28,9 +25,15 @@ public class Interactable : MonoBehaviour
     public virtual string GetPrompt(TimeFlag currentFlag)
     {
         if (CanInteract(currentFlag))
+        {
             return "F - " + prompt;
+        }
+
         if (allowedEra == InteractionEra.Past)
+        {
             return "Past only";
+        }
+
         return "Present only";
     }
 
@@ -40,12 +43,26 @@ public class Interactable : MonoBehaviour
     public virtual bool CanInteract(TimeFlag currentFlag)
     {
         if (!isActiveAndEnabled)
+        {
             return false;
+        }
+
         if (allowedEra == InteractionEra.Both)
+        {
             return true;
+        }
+
         if (allowedEra == InteractionEra.Past)
+        {
             return currentFlag == TimeFlag.Past;
+        }
+
         return currentFlag == TimeFlag.Present;
+    }
+
+    public virtual bool CanInteractWith(PlayerInteractor player, TimeFlag currentFlag)
+    {
+        return player != null && CanInteract(currentFlag);
     }
 
     public virtual void Interact(PlayerInteractor player)

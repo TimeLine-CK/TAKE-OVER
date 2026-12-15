@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5339380781700397658}
   - component: {fileID: 9211620226535906309}
   - component: {fileID: 8085251642524626878}
+  - component: {fileID: 162988019552216791}
   m_Layer: 10
   m_Name: MirrorCarrier
   m_TagString: Untagged
@@ -132,6 +133,19 @@ MonoBehaviour:
   CollisionDamage: 18
   LaunchSpeedRange: {x: 16, y: 22}
   LaunchVerticalSpeed: 9
+--- !u!114 &162988019552216791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089553617768758138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf364525d91e5eb44be499030aad6cd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersistentPuzzlePose
+  StateId: 
 --- !u!1 &1696973573942632562
 GameObject:
   m_ObjectHideFlags: 0

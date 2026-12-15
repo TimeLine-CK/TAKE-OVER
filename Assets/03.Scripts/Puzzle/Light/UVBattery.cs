@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 배터리에 필요한 코드를 표시하고 과거에서 정답 차단기 조합이 켜지면 충전한다.
-/// </summary>
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,7 +9,7 @@ public sealed class UVBattery : BatteryCharge
     public CrossingGate[] Gates;
     public string PuzzleId; // 비워 두면 Gates를 사용하고 입력하면 같은 ID의 차단기를 자동 연결
     [Range(1, 5)] public int RequiredCodeCount = 1; // 충전에 필요한 서로 다른 코드 수
-    [Min(0f)] public float CodeSpacing = 0.15f;     // 코드 이미지 사이의 간격
+    [Min(0f)] public float CodeSpacing = 0.15f; // 코드 이미지 사이의 간격
 
     public IReadOnlyList<int> RequiredCodes => requiredCodes;
 
@@ -37,17 +32,25 @@ public sealed class UVBattery : BatteryCharge
     private void OnEnable()
     {
         if (timeShift != null)
+        {
             timeShift.WorldsReady += RefreshGates;
+        }
+
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
         if (started)
+        {
             RefreshGates();
+        }
     }
 
     private void OnDisable()
     {
         if (timeShift != null)
+        {
             timeShift.WorldsReady -= RefreshGates;
+        }
+
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
     }
@@ -62,24 +65,35 @@ public sealed class UVBattery : BatteryCharge
     protected override void LateUpdate()
     {
         if (configuredPuzzleId != PuzzleId)
+        {
             RefreshGates();
+        }
         else if (configuredCodeCount != RequiredCodeCount)
+        {
             ConfigureCodes();
+        }
         else if (!Mathf.Approximately(displayedSpacing, CodeSpacing))
+        {
             UpdateCodeIcons();
+        }
+
         base.LateUpdate();
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (started)
+        {
             RefreshGates();
+        }
     }
 
     private void OnSceneUnloaded(Scene scene)
     {
         if (started)
+        {
             RefreshGates();
+        }
     }
 
     /// <summary>
@@ -100,22 +114,41 @@ public sealed class UVBattery : BatteryCharge
                 {
                     if (gate.gameObject.scene != gameObject.scene
                         && (pastWorld == null || gate.gameObject.scene != pastWorld.gameObject.scene))
+                    {
                         continue;
+                    }
+
                     if (!string.IsNullOrWhiteSpace(gate.PuzzleId) && gate.PuzzleId.Trim() == id)
+                    {
                         gates.Add(gate);
+                    }
                 }
+
                 if (gates.Count == 0)
+                {
                     Debug.LogWarning("같은 Puzzle Id의 차단기를 찾을 수 없습니다: " + PuzzleId, this);
+                }
             }
+
             Gates = gates.ToArray();
         }
 
         if (Code != null)
+        {
             Code.Initialize();
+        }
+
         if (Gates != null)
+        {
             foreach (CrossingGate gate in Gates)
+            {
                 if (gate != null && gate.Code != null)
+                {
                     gate.Code.Initialize();
+                }
+            }
+        }
+
         ConfigureCodes();
     }
 
@@ -133,9 +166,12 @@ public sealed class UVBattery : BatteryCharge
             foreach (CrossingGate gate in Gates)
             {
                 if (gate != null && gate.Code != null && !gates.Contains(gate))
+                {
                     gates.Add(gate);
+                }
             }
         }
+
         if (Code == null || gates.Count == 0)
         {
             UpdateCodeIcons();
@@ -148,23 +184,34 @@ public sealed class UVBattery : BatteryCharge
         {
             CrossingGate gate = FindDuplicateGate(gates);
             if (gate == null)
+            {
                 gate = gates[random.Next(gates.Count)];
+            }
+
             gate.Code.SetCode(Code.CodeIndex);
             availableCodes = GetGateCodes(gates);
         }
 
         int count = Mathf.Min(Mathf.Clamp(RequiredCodeCount, 1, 5), gates.Count);
         if (RequiredCodeCount > gates.Count)
+        {
             Debug.LogWarning("필요한 코드 수보다 연결된 차단기가 적어 코드 수를 " + count + "개로 제한합니다.", this);
+        }
 
         while (availableCodes.Count < Mathf.Min(gates.Count, 5))
         {
             CrossingGate gate = FindDuplicateGate(gates);
             if (gate == null)
+            {
                 break;
+            }
+
             int index = random.Next(5);
             while (availableCodes.Contains(index))
+            {
                 index = (index + 1) % 5;
+            }
+
             gate.Code.SetCode(index);
             availableCodes.Add(index);
         }
@@ -173,7 +220,9 @@ public sealed class UVBattery : BatteryCharge
         {
             string key = BatteryId + "/TargetCode";
             if (i > 0)
+            {
                 key += "/" + i;
+            }
 
             int index;
             if (i == 0 && !Code.RandomizeOnStart)
@@ -200,17 +249,29 @@ public sealed class UVBattery : BatteryCharge
     {
         var codes = new List<int>();
         foreach (CrossingGate gate in gates)
+        {
             if (!codes.Contains(gate.Code.CodeIndex))
+            {
                 codes.Add(gate.Code.CodeIndex);
+            }
+        }
+
         return codes;
     }
 
     private static CrossingGate FindDuplicateGate(List<CrossingGate> gates)
     {
         for (int i = 0; i < gates.Count; i++)
+        {
             for (int j = 0; j < i; j++)
+            {
                 if (gates[i].Code.CodeIndex == gates[j].Code.CodeIndex)
+                {
                     return gates[i];
+                }
+            }
+        }
+
         return null;
     }
 
@@ -221,12 +282,16 @@ public sealed class UVBattery : BatteryCharge
     {
         displayedSpacing = CodeSpacing;
         if (Code == null || Code.Icon == null)
+        {
             return;
+        }
+
         if (codeIcons.Count == 0)
         {
             codeOrigin = Code.Icon.transform.localPosition;
             codeIcons.Add(Code.Icon);
         }
+
         while (codeIcons.Count < requiredCodes.Count)
         {
             GameObject iconObject = new("RequiredCode" + (codeIcons.Count + 1));
@@ -245,9 +310,14 @@ public sealed class UVBattery : BatteryCharge
         if (Code.CodeSprites != null)
         {
             foreach (Sprite sprite in Code.CodeSprites)
+            {
                 if (sprite != null)
+                {
                     width = Mathf.Max(width, sprite.bounds.size.x * Mathf.Abs(Code.Icon.transform.localScale.x));
+                }
+            }
         }
+
         float spacing = width + Mathf.Max(0f, CodeSpacing);
         for (int i = 0; i < codeIcons.Count; i++)
         {
@@ -255,12 +325,18 @@ public sealed class UVBattery : BatteryCharge
             bool visible = i < requiredCodes.Count;
             icon.enabled = visible;
             if (!visible)
+            {
                 continue;
+            }
+
             int index = requiredCodes[i];
             if (Code.CodeSprites != null && index < Code.CodeSprites.Length)
+            {
                 icon.sprite = Code.CodeSprites[index];
+            }
+
             icon.transform.localPosition = codeOrigin
-                + Vector3.right * (i - (requiredCodes.Count - 1) * 0.5f) * spacing;
+                            + Vector3.right * (i - (requiredCodes.Count - 1) * 0.5f) * spacing;
         }
     }
 
@@ -268,17 +344,26 @@ public sealed class UVBattery : BatteryCharge
     {
         if (timeShift == null || !timeShift.IsReady || timeShift.CurrentFlag != TimeFlag.Past
             || Code == null || Gates == null || requiredCodeMask == 0)
+        {
             return false;
+        }
 
         int activeCodes = 0;
         foreach (CrossingGate gate in Gates)
         {
             if (gate == null || !gate.IsOn)
+            {
                 continue;
+            }
+
             if (gate.Code == null || (requiredCodeMask & (1 << gate.Code.CodeIndex)) == 0)
+            {
                 return false;
+            }
+
             activeCodes |= 1 << gate.Code.CodeIndex;
         }
+
         return (activeCodes & requiredCodeMask) == requiredCodeMask;
     }
 }

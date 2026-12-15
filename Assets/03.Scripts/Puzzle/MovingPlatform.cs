@@ -1,16 +1,11 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 과거에서 두 지점 사이를 왕복하고 현재에서는 마지막 위치에 멈추며 탑승자를 함께 이동시킨다.
-/// </summary>
-
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public sealed class MovingPlatform : MonoBehaviour
 {
     public Transform StartPoint; // 이동을 시작할 지점
-    public Transform EndPoint;   // 반대쪽 끝 지점
-    public Health PlayerHealth;  // 이동 여부를 확인할 플레이어 체력
+    public Transform EndPoint; // 반대쪽 끝 지점
+    public Health PlayerHealth; // 이동 여부를 확인할 플레이어 체력
     [Min(0f)] public float MoveSpeed = 3f; // 초당 이동 거리
 
     private Rigidbody2D body;
@@ -23,7 +18,20 @@ public sealed class MovingPlatform : MonoBehaviour
     private Vector2 endPosition;
     private Vector2 previousVelocity;
     private bool movingToEnd = true;
+    private bool isMoving;
     private readonly Collider2D[] riders = new Collider2D[16];
+
+    private struct RiderComponents
+    {
+        public Rigidbody2D Body;
+        public MovingPlatform Platform;
+        public FloatingPlatform Floating;
+        public PlayerMotor Motor;
+        public RollingCarrier Cart;
+        public RobotEnemy Robot;
+    }
+
+    private static RiderComponents cachedRider;
 
     private void Awake()
     {
@@ -41,8 +49,11 @@ public sealed class MovingPlatform : MonoBehaviour
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player != null)
+            {
                 PlayerHealth = player.GetComponent<Health>();
+            }
         }
+
         if (StartPoint == null || EndPoint == null || PlayerHealth == null
             || bodyCollider == null || bodyCollider.isTrigger)
         {
@@ -62,13 +73,17 @@ public sealed class MovingPlatform : MonoBehaviour
     public void RestoreState(bool wasMovingToEnd)
     {
         movingToEnd = wasMovingToEnd;
+        isMoving = false;
         previousVelocity = Vector2.zero;
         if (body != null)
+        {
             body.linearVelocity = Vector2.zero;
+        }
     }
 
     private void FixedUpdate()
     {
+        isMoving = false;
         if (PlayerHealth == null || PlayerHealth.IsDead || !PlayerHealth.gameObject.activeInHierarchy
             || Time.timeScale <= 0f
             || (timeShift != null && (!timeShift.IsReady || timeShift.CurrentFlag != TimeFlag.Past)))
@@ -80,7 +95,10 @@ public sealed class MovingPlatform : MonoBehaviour
 
         Vector2 target = startPosition;
         if (movingToEnd)
+        {
             target = endPosition;
+        }
+
         Vector2 next = Vector2.MoveTowards(body.position, target, Mathf.Max(0f, MoveSpeed) * Time.fixedDeltaTime);
         Vector2 movement = next - body.position;
         if (movement.y < 0f && BlocksPlayerBelow(movement))
@@ -90,17 +108,31 @@ public sealed class MovingPlatform : MonoBehaviour
             body.linearVelocity = Vector2.zero;
             return;
         }
-        if (movement.sqrMagnitude > 0f)
+
+        isMoving = movement.sqrMagnitude > 0f;
+        if (isMoving)
         {
             MoveRiders(bodyCollider, body, movement, previousVelocity, riders);
             body.MovePosition(next);
         }
         else
+        {
             body.linearVelocity = Vector2.zero;
+        }
 
         previousVelocity = movement / Time.fixedDeltaTime;
         if ((next - target).sqrMagnitude < 0.000001f)
+        {
             movingToEnd = !movingToEnd;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (isMoving)
+        {
+            GameSfx.Loop(this, GameSfx.Cue.EN008_PlatformMove, body.position);
+        }
     }
 
     /// <summary>
@@ -119,45 +151,127 @@ public sealed class MovingPlatform : MonoBehaviour
         for (int index = 0; index < count; index++)
         {
             Rigidbody2D rider = riders[index].attachedRigidbody;
-            if (rider == null || rider == body || rider.transform.IsChildOf(body.transform)
-                || rider.GetComponent<MovingPlatform>() != null || rider.GetComponent<FloatingPlatform>() != null)
+            if (rider == null || rider == body || rider.transform.IsChildOf(body.transform))
+            {
                 continue;
+            }
+
+            if (cachedRider.Body != rider)
+            {
+                cachedRider = new RiderComponents
+                {
+                    Body = rider
+                };
+            }
+            // 없는 컴포넌트는 다시 조회하여 런타임 추가와 제거를 반영한다.
+            if (cachedRider.Platform == null)
+            {
+                cachedRider.Platform = rider.GetComponent<MovingPlatform>();
+            }
+
+            if (cachedRider.Platform != null)
+            {
+                continue;
+            }
+
+            if (cachedRider.Floating == null)
+            {
+                cachedRider.Floating = rider.GetComponent<FloatingPlatform>();
+            }
+
+            if (cachedRider.Floating != null)
+            {
+                continue;
+            }
+
             if (riders[index].bounds.min.y < bounds.max.y - 0.08f)
+            {
                 continue;
-            PlayerMotor motor = rider.GetComponent<PlayerMotor>();
+            }
+
+            if (cachedRider.Motor == null)
+            {
+                cachedRider.Motor = rider.GetComponent<PlayerMotor>();
+            }
+
+            PlayerMotor motor = cachedRider.Motor;
             if (motor != null)
             {
                 if (!motor.IsGrounded && rider.linearVelocity.y > 0.5f)
+                {
                     continue;
-            }
-            else if (rider.GetComponent<RollingCarrier>() == null
-                && rider.linearVelocity.y - Mathf.Max(0f, previousVelocity.y) > 0.5f)
-                continue;
-            RobotEnemy robot = rider.GetComponent<RobotEnemy>();
-            if (robot != null && robot.IsFlying)
-                continue;
-            bool duplicate = false;
-            for (int prior = 0; prior < index; prior++)
-                if (riders[prior].attachedRigidbody == rider)
-                    duplicate = true;
-            if (duplicate)
-                continue;
-            if (rider.TryGetComponent(out RollingCarrier cart))
-            {
-                if (body.GetComponent<RollingCarrier>() == null)
-                    cart.MoveWithPlatform(movement, body);
+                }
             }
             else
+            {
+                if (cachedRider.Cart == null)
+                {
+                    cachedRider.Cart = rider.GetComponent<RollingCarrier>();
+                }
+
+                if (cachedRider.Cart == null
+                    && rider.linearVelocity.y - Mathf.Max(0f, previousVelocity.y) > 0.5f)
+                {
+                    continue;
+                }
+            }
+
+            if (cachedRider.Robot == null)
+            {
+                cachedRider.Robot = rider.GetComponent<RobotEnemy>();
+            }
+
+            RobotEnemy robot = cachedRider.Robot;
+            if (robot != null && robot.IsFlying)
+            {
+                continue;
+            }
+
+            bool duplicate = false;
+            for (int prior = 0; prior < index; prior++)
+            {
+                if (riders[prior].attachedRigidbody == rider)
+                {
+                    duplicate = true;
+                }
+            }
+
+            if (duplicate)
+            {
+                continue;
+            }
+
+            if (cachedRider.Cart == null)
+            {
+                cachedRider.Cart = rider.GetComponent<RollingCarrier>();
+            }
+
+            RollingCarrier cart = cachedRider.Cart;
+            if (cart != null)
+            {
+                if (body.GetComponent<RollingCarrier>() == null)
+                {
+                    cart.MoveWithPlatform(movement, body);
+                }
+            }
+            else
+            {
                 rider.position += movement;
+            }
         }
     }
 
     private bool BlocksPlayerBelow(Vector2 movement)
     {
         if (playerCollider == null)
+        {
             playerCollider = PlayerHealth.GetComponent<Collider2D>();
+        }
+
         if (playerCollider == null || !playerCollider.enabled)
+        {
             return false;
+        }
 
         Bounds platform = bodyCollider.bounds;
         Bounds player = playerCollider.bounds;
@@ -170,8 +284,11 @@ public sealed class MovingPlatform : MonoBehaviour
 
     private void OnDisable()
     {
+        isMoving = false;
         previousVelocity = Vector2.zero;
         if (body != null)
+        {
             body.linearVelocity = Vector2.zero;
+        }
     }
 }

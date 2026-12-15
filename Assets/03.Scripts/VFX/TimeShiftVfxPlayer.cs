@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 시간 전환 영상을 화면 위에 재생하고 월드 교체 시점을 전달한다.
-/// </summary>
-
 using System;
 using System.Collections;
 using UnityEngine;
@@ -11,17 +6,17 @@ using UnityEngine.Video;
 
 public sealed class TimeShiftVfxPlayer : MonoBehaviour
 {
-    [SerializeField] private VideoClip shiftVfx;                                // 시간 전환에 사용할 영상
+    [SerializeField] private VideoClip shiftVfx; // 시간 전환에 사용할 영상
     private static readonly int worldBlendId = Shader.PropertyToID("_WorldBlend");
     private static readonly int videoTextureId = Shader.PropertyToID("_VideoTex");
 
-    private VideoPlayer videoPlayer;                                            // 전환 영상을 재생할 플레이어
-    private RawImage videoImage;                                                // 영상을 화면 전체에 표시할 이미지
-    private RenderTexture renderTexture;                                        // 영상 프레임을 받을 렌더 텍스처
-    private RenderTexture sourceTexture;                                        // 전환 직전 화면을 보관할 렌더 텍스처
-    private Material effectMaterial;                                            // 검은 배경을 제외하고 표시할 머티리얼
-    private long currentVideoFrame;                                             // 실제 출력 준비가 끝난 영상 프레임
-    private int playbackVersion;                                                // 사망 등으로 취소된 재생을 구분하는 번호
+    private VideoPlayer videoPlayer; // 전환 영상을 재생할 플레이어
+    private RawImage videoImage; // 영상을 화면 전체에 표시할 이미지
+    private RenderTexture renderTexture; // 영상 프레임을 받을 렌더 텍스처
+    private RenderTexture sourceTexture; // 전환 직전 화면을 보관할 렌더 텍스처
+    private Material effectMaterial; // 검은 배경을 제외하고 표시할 머티리얼
+    private long currentVideoFrame; // 실제 출력 준비가 끝난 영상 프레임
+    private int playbackVersion; // 사망 등으로 취소된 재생을 구분하는 번호
 
     /// <summary>
     /// 영상 재생에 필요한 화면 오버레이를 준비한다.
@@ -80,7 +75,10 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
 
         shiftWorld?.Invoke();
         if (version != playbackVersion || !isActiveAndEnabled)
+        {
             yield break;
+        }
+
         videoImage.enabled = true;
         videoPlayer.Play();
 
@@ -90,7 +88,9 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
         while (Time.realtimeSinceStartup < deadline)
         {
             if (shiftVfx.frameCount > 0 && currentVideoFrame >= (long)shiftVfx.frameCount - 1)
+            {
                 break;
+            }
 
             yield return null;
         }
@@ -105,19 +105,25 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
     {
         playbackVersion++;
         if (videoImage != null)
+        {
             videoImage.enabled = false;
+        }
 
         if (videoPlayer != null)
         {
             videoPlayer.Stop();
             if (isActiveAndEnabled)
+            {
                 videoPlayer.Prepare();
+            }
         }
 
         currentVideoFrame = 0;
 
         if (effectMaterial != null)
+        {
             effectMaterial.SetFloat(worldBlendId, 0f);
+        }
     }
 
     private void OnDisable()
@@ -219,7 +225,9 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
     private void OnDestroy()
     {
         if (videoPlayer != null)
+        {
             videoPlayer.frameReady -= OnFrameReady;
+        }
 
         ReleaseRenderTexture(renderTexture);
         ReleaseRenderTexture(sourceTexture);

@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 플레이어 체력을 10 단위 막대로 표시하고 현재 시대를 안내한다.
-/// </summary>
-
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,9 +25,14 @@ public sealed class PlayerStatusUI : MonoBehaviour
             if (player != null)
             {
                 if (playerHealth == null)
+                {
                     playerHealth = player.GetComponent<Health>();
+                }
+
                 if (timeShift == null)
+                {
                     timeShift = player.GetComponent<TimeShiftController>();
+                }
             }
         }
 
@@ -40,7 +40,9 @@ public sealed class PlayerStatusUI : MonoBehaviour
         for (int i = 0; i < healthSegments.Length; i++)
         {
             if (healthSegments[i] != null)
+            {
                 segmentWidths[i] = healthSegments[i].rect.width;
+            }
         }
     }
 
@@ -69,7 +71,9 @@ public sealed class PlayerStatusUI : MonoBehaviour
         }
 
         if (timeShift != null)
+        {
             timeShift.WorldChanged -= RefreshWorld;
+        }
     }
 
     private void OnDamaged(DamageSource source)
@@ -83,14 +87,21 @@ public sealed class PlayerStatusUI : MonoBehaviour
     private void RefreshHealth()
     {
         if (healthLabel != null)
+        {
             healthLabel.SetText("{0:0}", playerHealth.CurrentHealth);
+        }
+
         if (maximumHealthLabel != null)
+        {
             maximumHealthLabel.SetText("/ {0:0}", playerHealth.MaximumHealth);
+        }
 
         for (int i = 0; i < healthSegments.Length; i++)
         {
             if (healthSegments[i] == null)
+            {
                 continue;
+            }
 
             float amount = Mathf.Clamp01(
                 (playerHealth.CurrentHealth - i * healthPerSegment) / (float)healthPerSegment);
@@ -104,16 +115,26 @@ public sealed class PlayerStatusUI : MonoBehaviour
         if (flag == TimeFlag.Past)
         {
             if (worldLabel != null)
+            {
                 worldLabel.text = "과거";
+            }
+
             if (worldBadge != null)
+            {
                 worldBadge.sprite = pastBadge;
+            }
         }
         else
         {
             if (worldLabel != null)
+            {
                 worldLabel.text = "현재";
+            }
+
             if (worldBadge != null)
+            {
                 worldBadge.sprite = presentBadge;
+            }
         }
     }
 }

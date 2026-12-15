@@ -47,11 +47,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlashEffect
   duration: 0.12
-  segmentCount: 6
-  emission: 3
-  bodyColor: {r: 0.35, g: 0.02, b: 0.55, a: 0.72}
-  bladeColor: {r: 0.02, g: 1.2, b: 2.5, a: 0.95}
-  edgeColor: {r: 2.5, g: 2.8, b: 3, a: 1}
+  segmentCount: 12
+  visualScale: 1.55
+  emission: 2.5
+  bodyColor: {r: 0.039215688, g: 0.36078432, b: 1, a: 1}
+  bladeColor: {r: 0.21960784, g: 0.9098039, b: 1, a: 1}
+  edgeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!33 &5425942448995007479
 MeshFilter:
   m_ObjectHideFlags: 0

@@ -1,16 +1,12 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-27
-/// 기능: 적이 플레이어를 발견하면 표시를 띄우고 잠시 기다린 뒤 공격하게 한다.
-/// </summary>
-
 using UnityEngine;
 
 public sealed class EnemyAwareness : MonoBehaviour
 {
     [SerializeField] private float reactionDuration = 1f; // 발견 후 공격을 허용할 때까지의 시간
-    [SerializeField] private GameObject noticeObject;    // 머리 위 발견 표시
+    [SerializeField] private GameObject noticeObject; // 머리 위 발견 표시
     private bool hasDetected;
     private float remaining;
+    private float nextAlertTime;
     private readonly RaycastHit2D[] sightHits = new RaycastHit2D[8];
     public bool HasDetected => hasDetected;
     public bool IsReady => hasDetected && remaining <= 0f;
@@ -21,7 +17,9 @@ public sealed class EnemyAwareness : MonoBehaviour
         hasDetected = false;
         remaining = 0f;
         if (noticeObject != null)
+        {
             noticeObject.SetActive(false);
+        }
     }
 
     /// <summary>
@@ -34,16 +32,28 @@ public sealed class EnemyAwareness : MonoBehaviour
             ResetDetection();
             return false;
         }
+
         if (!hasDetected)
         {
             hasDetected = true;
             remaining = Mathf.Max(0f, reactionDuration);
+            if (Time.unscaledTime >= nextAlertTime)
+            {
+                GameSfx.PlayAt(GameSfx.Cue.CB006_EnemyAlert, transform.position);
+                nextAlertTime = Time.unscaledTime + 2f;
+            }
         }
         else if (advance)
+        {
             remaining = Mathf.Max(0f, remaining - Time.deltaTime);
+        }
+
         bool ready = IsReady;
         if (noticeObject != null)
+        {
             noticeObject.SetActive(!ready);
+        }
+
         return ready;
     }
 

@@ -45,21 +45,609 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSfx
   sounds:
-  - Clip: {fileID: 8300000, guid: 1552f1b825f2bc747b38d34577087be3, type: 3}
-    Volume: 0.32
-  - Clip: {fileID: 8300000, guid: 6d48baff48853af4ba463c863d4ea151, type: 3}
-    Volume: 0.53
-  - Clip: {fileID: 8300000, guid: 74108b73d386f7046bcbdf6b09107bd1, type: 3}
-    Volume: 0.67
-  - Clip: {fileID: 8300000, guid: 13b2522395f13f442bc8e1bdf54d03e0, type: 3}
-    Volume: 0.66
-  - Clip: {fileID: 8300000, guid: c2b6449df4fa9814595c3f9dfe306441, type: 3}
-    Volume: 0.52
-  - Clip: {fileID: 8300000, guid: 9e4dd963e5133fd4da306b1bfffa25f9, type: 3}
-    Volume: 0.24
-  - Clip: {fileID: 8300000, guid: 8c29cbeaeef193e4f9caaa4fb9054728, type: 3}
+  - Clip: {fileID: 8300000, guid: 01c92278aab52794da2c6cdfa9c616c2, type: 3}
     Volume: 0.85
+    Clips:
+    - {fileID: 8300000, guid: 01c92278aab52794da2c6cdfa9c616c2, type: 3}
+    Pitch: {x: 0.98, y: 1.02}
+    Cooldown: 0.08
+    Bus: 0
+    MinDistance: 6
+    MaxDistance: 22
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 6cec38250d679774cb83ca34bb1e06e1, type: 3}
+    Volume: 0.55
+    Clips:
+    - {fileID: 8300000, guid: 6cec38250d679774cb83ca34bb1e06e1, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.06
+    Bus: 0
+    MinDistance: 3
+    MaxDistance: 14
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 411930fa4faf4314882a64330dd74386, type: 3}
+    Volume: 0.42
+    Clips:
+    - {fileID: 8300000, guid: 411930fa4faf4314882a64330dd74386, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: a43a324bcb1bbd247a96c03b991e909f, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: a43a324bcb1bbd247a96c03b991e909f, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.1
+    Bus: 0
+    MinDistance: 3
+    MaxDistance: 14
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 07ab66ebb4114fb4bb333f49bc81d994, type: 3}
+    Volume: 0.32
+    Clips:
+    - {fileID: 8300000, guid: 07ab66ebb4114fb4bb333f49bc81d994, type: 3}
+    - {fileID: 8300000, guid: 6a830581dc57bc345b2ad0f084c4454d, type: 3}
+    - {fileID: 8300000, guid: 5d2d059ef71204b43a87cfc0fbb50fd0, type: 3}
+    - {fileID: 8300000, guid: 0bb2fefe5c1ab944e874eb458e603ea6, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.12
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: d742b8973c7be6644bf93993c6d47bd4, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: d742b8973c7be6644bf93993c6d47bd4, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.3
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 8c29cbeaeef193e4f9caaa4fb9054728, type: 3}
+    Volume: 0.6
+    Clips: []
+    Pitch: {x: 0, y: 0}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 0
   - Clip: {fileID: 8300000, guid: 5691d37b84743d44195e252ed69eb498, type: 3}
     Volume: 0.34
+    Clips: []
+    Pitch: {x: 0, y: 0}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 0
   - Clip: {fileID: 8300000, guid: 25197c057194646418f5e6284b5cded3, type: 3}
     Volume: 0.28
+    Clips: []
+    Pitch: {x: 0, y: 0}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 0
+  - Clip: {fileID: 8300000, guid: b0ae6e193dc8d2247867e3546f55e283, type: 3}
+    Volume: 0.23
+    Clips:
+    - {fileID: 8300000, guid: b0ae6e193dc8d2247867e3546f55e283, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 2
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 3c1a5628b50736c4fb1acd83e4c4437e, type: 3}
+    Volume: 0.24
+    Clips:
+    - {fileID: 8300000, guid: 3c1a5628b50736c4fb1acd83e4c4437e, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 2
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: df5d8df767b0e5849a2348bf2039975d, type: 3}
+    Volume: 0.23
+    Clips:
+    - {fileID: 8300000, guid: df5d8df767b0e5849a2348bf2039975d, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 2
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 989c654da215a0d4db5285ec20766a17, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: 989c654da215a0d4db5285ec20766a17, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 50db36b0870742446b37907e8b0a7699, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: 50db36b0870742446b37907e8b0a7699, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 32b7b483342bda4448a974c1b365106e, type: 3}
+    Volume: 0.56
+    Clips:
+    - {fileID: 8300000, guid: 32b7b483342bda4448a974c1b365106e, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.05
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 93869548bc4154142b9fa3f5f6b18efd, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: 93869548bc4154142b9fa3f5f6b18efd, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.05
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: ca017b2c1200cca4abe8fc459b358988, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: ca017b2c1200cca4abe8fc459b358988, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.05
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: d12a2d924312fc1409a6cb85cffffb53, type: 3}
+    Volume: 0.58
+    Clips:
+    - {fileID: 8300000, guid: d12a2d924312fc1409a6cb85cffffb53, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.05
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 0f200e783bb04134bb9d1c64abef030a, type: 3}
+    Volume: 0.55
+    Clips:
+    - {fileID: 8300000, guid: 0f200e783bb04134bb9d1c64abef030a, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.3
+    Bus: 0
+    MinDistance: 3
+    MaxDistance: 14
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: c10c3e0221b21814696ab98413903631, type: 3}
+    Volume: 0.31
+    Clips:
+    - {fileID: 8300000, guid: c10c3e0221b21814696ab98413903631, type: 3}
+    - {fileID: 8300000, guid: b0e5176e1104f9c4281f9f22d7849c83, type: 3}
+    - {fileID: 8300000, guid: 708f9070fc55b4e448f2fa4c4b8901c2, type: 3}
+    - {fileID: 8300000, guid: f3685abc24be6ee4d89fc65a49ec4291, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.1
+    Bus: 0
+    MinDistance: 3
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 635e3e2fb4d4caa4982ae6e002f73ba1, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: 635e3e2fb4d4caa4982ae6e002f73ba1, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.1
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 1
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 3bd373590d6bbee45807da689dbcb031, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: 3bd373590d6bbee45807da689dbcb031, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.1
+    Bus: 0
+    MinDistance: 3
+    MaxDistance: 14
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 1489b8778478cfb4ea1528864472442b, type: 3}
+    Volume: 0.43
+    Clips:
+    - {fileID: 8300000, guid: 1489b8778478cfb4ea1528864472442b, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 25fa732f4857e7b47aba6effaed5553b, type: 3}
+    Volume: 0.3
+    Clips:
+    - {fileID: 8300000, guid: 25fa732f4857e7b47aba6effaed5553b, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 10
+    Group: 0
+    MaxLoopVoices: 2
+  - Clip: {fileID: 8300000, guid: 007917321a3de2544a9d6edc37afd605, type: 3}
+    Volume: 0.42
+    Clips:
+    - {fileID: 8300000, guid: 007917321a3de2544a9d6edc37afd605, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: f9ce34433ea23db4f82bf3a99f13ee54, type: 3}
+    Volume: 0.3
+    Clips:
+    - {fileID: 8300000, guid: f9ce34433ea23db4f82bf3a99f13ee54, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 1.5
+    MaxDistance: 9
+    Group: 0
+    MaxLoopVoices: 2
+  - Clip: {fileID: 8300000, guid: c358e0a0aeb8ad84eafb6fbc084bcafa, type: 3}
+    Volume: 0.48
+    Clips:
+    - {fileID: 8300000, guid: c358e0a0aeb8ad84eafb6fbc084bcafa, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 57adb0946d7b72e48aa0351e52c2939e, type: 3}
+    Volume: 0.55
+    Clips:
+    - {fileID: 8300000, guid: 57adb0946d7b72e48aa0351e52c2939e, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: a2ee9182107d860458e214e9bbcf0822, type: 3}
+    Volume: 0.32
+    Clips:
+    - {fileID: 8300000, guid: a2ee9182107d860458e214e9bbcf0822, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 1.5
+    MaxDistance: 9
+    Group: 0
+    MaxLoopVoices: 2
+  - Clip: {fileID: 8300000, guid: e06002cffccefa347a49b679ff56fef5, type: 3}
+    Volume: 0.32
+    Clips:
+    - {fileID: 8300000, guid: e06002cffccefa347a49b679ff56fef5, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 1.5
+    MaxDistance: 9
+    Group: 0
+    MaxLoopVoices: 2
+  - Clip: {fileID: 8300000, guid: f9bb4e4bdaee40b4db3ad9bcb6e2f1fc, type: 3}
+    Volume: 0.55
+    Clips:
+    - {fileID: 8300000, guid: f9bb4e4bdaee40b4db3ad9bcb6e2f1fc, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 775ae8c82d107114c94c2b1e821236ee, type: 3}
+    Volume: 0.55
+    Clips:
+    - {fileID: 8300000, guid: 775ae8c82d107114c94c2b1e821236ee, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: e2e8867a3f29eb04f948c84c0217dbc6, type: 3}
+    Volume: 0.29
+    Clips:
+    - {fileID: 8300000, guid: e2e8867a3f29eb04f948c84c0217dbc6, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 1.5
+    MaxDistance: 9
+    Group: 0
+    MaxLoopVoices: 2
+  - Clip: {fileID: 8300000, guid: eb5b11ebc9562714ca34d3b97de8d858, type: 3}
+    Volume: 0.43
+    Clips:
+    - {fileID: 8300000, guid: eb5b11ebc9562714ca34d3b97de8d858, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 85e00118e11a267409036888c7f94b18, type: 3}
+    Volume: 0.34
+    Clips:
+    - {fileID: 8300000, guid: 85e00118e11a267409036888c7f94b18, type: 3}
+    - {fileID: 8300000, guid: a7368a3bb3721df4cbecfd633828db05, type: 3}
+    - {fileID: 8300000, guid: 244177e6bbc5b18449deda19e5f75de5, type: 3}
+    - {fileID: 8300000, guid: a037927ceb65ead4da65958f3304d61c, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.12
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 46064641661686c449915a3374640ee7, type: 3}
+    Volume: 0.36
+    Clips:
+    - {fileID: 8300000, guid: 46064641661686c449915a3374640ee7, type: 3}
+    - {fileID: 8300000, guid: be52511ee73104444a0ab9f17271cf2d, type: 3}
+    - {fileID: 8300000, guid: 3beaee058f4f83d4a8918392af9d70dd, type: 3}
+    Pitch: {x: 0.95, y: 1.05}
+    Cooldown: 0.12
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 488f109fe206dd049b39d68f700a3311, type: 3}
+    Volume: 0.45
+    Clips:
+    - {fileID: 8300000, guid: 488f109fe206dd049b39d68f700a3311, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: adaf481bc3456ce43a883f89e5101477, type: 3}
+    Volume: 0.45
+    Clips:
+    - {fileID: 8300000, guid: adaf481bc3456ce43a883f89e5101477, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: d52cd3a1e8aeef84ea4b5e74a2604dad, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: d52cd3a1e8aeef84ea4b5e74a2604dad, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.1
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 1
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 7308990646265bf4c87a3bf0f3b6aaff, type: 3}
+    Volume: 0.7
+    Clips:
+    - {fileID: 8300000, guid: 7308990646265bf4c87a3bf0f3b6aaff, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.5
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: ba514cd723b6f8d42973815e2b1c37dc, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: ba514cd723b6f8d42973815e2b1c37dc, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.5
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 1f417f8fd686cf04a99207818582426b, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: 1f417f8fd686cf04a99207818582426b, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.1
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 1
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: aced225eeba1e7a4b83cc2d7f7f02484, type: 3}
+    Volume: 0.64
+    Clips:
+    - {fileID: 8300000, guid: aced225eeba1e7a4b83cc2d7f7f02484, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.3
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 5a8f8a62f196bf942845217fffe402d3, type: 3}
+    Volume: 0.39
+    Clips:
+    - {fileID: 8300000, guid: 5a8f8a62f196bf942845217fffe402d3, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.25
+    Bus: 0
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: e183f651c71cf2d449a7fcacf2486f2d, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: e183f651c71cf2d449a7fcacf2486f2d, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 9fddaa8f1ae9a7940b4b8bc7679cc24d, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: 9fddaa8f1ae9a7940b4b8bc7679cc24d, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: ff89ec66cd0bd914d8569f94c94569f2, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: ff89ec66cd0bd914d8569f94c94569f2, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 49a82e0af03d9a3409fcd54e6949ecec, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: 49a82e0af03d9a3409fcd54e6949ecec, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 14e7f139afbf09e4baa37a452e55850e, type: 3}
+    Volume: 0.23
+    Clips:
+    - {fileID: 8300000, guid: 14e7f139afbf09e4baa37a452e55850e, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 2
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: e12d5770e750be5429cc12223118fb05, type: 3}
+    Volume: 0.25
+    Clips:
+    - {fileID: 8300000, guid: e12d5770e750be5429cc12223118fb05, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 2
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: b5b5da2cbe24f81459036a6721232c1c, type: 3}
+    Volume: 0.32
+    Clips:
+    - {fileID: 8300000, guid: b5b5da2cbe24f81459036a6721232c1c, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0
+    Bus: 0
+    MinDistance: 1
+    MaxDistance: 7
+    Group: 0
+    MaxLoopVoices: 3
+  - Clip: {fileID: 8300000, guid: 3df06e69098681349b9d05277e1389f4, type: 3}
+    Volume: 0.46
+    Clips:
+    - {fileID: 8300000, guid: 3df06e69098681349b9d05277e1389f4, type: 3}
+    Pitch: {x: 0.97, y: 1.03}
+    Cooldown: 0.15
+    Bus: 0
+    MinDistance: 2
+    MaxDistance: 12
+    Group: 0
+    MaxLoopVoices: 1
+  - Clip: {fileID: 8300000, guid: 8ee1a113a38133f468121ac73946033f, type: 3}
+    Volume: 0.6
+    Clips:
+    - {fileID: 8300000, guid: 8ee1a113a38133f468121ac73946033f, type: 3}
+    Pitch: {x: 1, y: 1}
+    Cooldown: 0.05
+    Bus: 1
+    MinDistance: 0
+    MaxDistance: 0
+    Group: 0
+    MaxLoopVoices: 1
+  ambienceRules:
+  - ScenePrefix: S_
+    Present: 9
+    Past: 9
+  - ScenePrefix: G_
+    Present: 10
+    Past: 11
+  - ScenePrefix: D_
+    Present: 48
+    Past: 48
+  masterVolume: 0.7
+  ambienceVolume: 0.45
+  loopVolume: 0.55
+  sfxVolume: 0.75
+  uiVolume: 0.7

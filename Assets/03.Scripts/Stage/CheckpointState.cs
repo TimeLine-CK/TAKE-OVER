@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-29
-/// 기능: 실행 중 체크포인트의 시대, 적 생사, 물리 위치와 퍼즐 상태를 보관한다.
-/// </summary>
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -35,14 +30,8 @@ public sealed class CheckpointState
         public float Charge;
     }
 
-    public TimeFlag Era
-    {
-        get;
-    }
-    public Vector3 SpawnPosition
-    {
-        get;
-    }
+    public TimeFlag Era { get; }
+    public Vector3 SpawnPosition { get; }
     private readonly List<UnitState> units = new();
     private readonly List<BodyState> bodies = new();
     private readonly List<ValveState> valves = new();
@@ -56,11 +45,17 @@ public sealed class CheckpointState
         SpawnPosition = spawnPosition;
         Era = TimeFlag.Present;
         if (timeShift != null)
+        {
             Era = timeShift.CurrentFlag;
+        }
+
         foreach (Health health in Object.FindObjectsByType<Health>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (health == player)
+            {
                 continue;
+            }
+
             units.Add(new UnitState
             {
                 Health = health,
@@ -68,10 +63,14 @@ public sealed class CheckpointState
                 Active = health.gameObject.activeSelf
             });
         }
+
         foreach (Rigidbody2D body in Object.FindObjectsByType<Rigidbody2D>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (body.gameObject == player.gameObject || body.GetComponent<TurretProjectile>() != null)
+            {
                 continue;
+            }
+
             bodies.Add(new BodyState
             {
                 Body = body,
@@ -82,6 +81,7 @@ public sealed class CheckpointState
                 MovingToEnd = body.GetComponent<MovingPlatform>() != null && body.GetComponent<MovingPlatform>().MovingToEnd
             });
         }
+
         foreach (GasValve valve in Object.FindObjectsByType<GasValve>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             valves.Add(new ValveState
@@ -91,12 +91,15 @@ public sealed class CheckpointState
                 ClosedInPast = valve.HasClosedInPast
             });
         }
+
         foreach (SolarBattery battery in Object.FindObjectsByType<SolarBattery>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
             batteries.Add(new BatteryState
             {
                 Battery = battery,
                 Charge = battery.Charge
             });
+        }
     }
 
     /// <summary>
@@ -109,23 +112,41 @@ public sealed class CheckpointState
             projectile.gameObject.SetActive(false);
             Object.Destroy(projectile.gameObject);
         }
+
         foreach (UnitState unit in units)
         {
             if (unit.Health == null)
+            {
                 continue;
+            }
+
             unit.Health.RestoreState(unit.HitPoints);
             unit.Health.gameObject.SetActive(unit.Active && unit.HitPoints > 0);
         }
+
         foreach (ValveState valve in valves)
+        {
             if (valve.Valve != null)
+            {
                 valve.Valve.RestoreState(valve.Open, valve.ClosedInPast);
+            }
+        }
+
         foreach (BatteryState battery in batteries)
+        {
             if (battery.Battery != null)
+            {
                 battery.Battery.RestoreCharge(battery.Charge);
+            }
+        }
+
         foreach (BodyState saved in bodies)
         {
             if (saved.Body == null)
+            {
                 continue;
+            }
+
             RollingCarrier carrier = saved.Body.GetComponent<RollingCarrier>();
             Vector3 position = saved.Body.transform.position;
             position.x = saved.Position.x;
@@ -134,16 +155,27 @@ public sealed class CheckpointState
             saved.Body.position = saved.Position;
             saved.Body.rotation = saved.Rotation;
             if (saved.Body.GetComponent<RobotEnemy>() != null)
+            {
                 saved.Body.linearVelocity = Vector2.zero;
+            }
             else
+            {
                 saved.Body.linearVelocity = saved.Velocity;
+            }
+
             saved.Body.angularVelocity = saved.AngularVelocity;
             if (carrier != null)
+            {
                 carrier.RestoreState();
+            }
+
             MovingPlatform moving = saved.Body.GetComponent<MovingPlatform>();
             if (moving != null)
+            {
                 moving.RestoreState(saved.MovingToEnd);
+            }
         }
+
         Physics2D.SyncTransforms();
     }
 }

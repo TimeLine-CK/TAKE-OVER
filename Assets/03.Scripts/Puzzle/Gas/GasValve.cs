@@ -1,15 +1,10 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-16
-/// 기능: 과거 밸브 상태와 현재 누출 차단 이력을 관리한다.
-/// </summary>
-
 using UnityEngine;
 
 public sealed class GasValve : MonoBehaviour
 {
     [SerializeField] private string valveId = "RoomGas"; // 연결할 가스와 콘솔 식별자
     [SerializeField] private GasArea presentGas; // 현재의 가스 영역
-    [SerializeField] private GasArea pastGas;    // 과거의 가스 영역
+    [SerializeField] private GasArea pastGas; // 과거의 가스 영역
     [SerializeField] private bool isOpen = true; // 과거 밸브의 열림 여부
     [SerializeField] private bool hasClosedInPast; // 과거에서 한 번이라도 차단했는지 여부
 
@@ -29,15 +24,20 @@ public sealed class GasValve : MonoBehaviour
             ConnectAreas();
             return;
         }
+
         timeShift.WorldsReady += ConnectAreas;
         if (timeShift.IsReady)
+        {
             ConnectAreas();
+        }
     }
 
     private void OnDisable()
     {
         if (timeShift != null)
+        {
             timeShift.WorldsReady -= ConnectAreas;
+        }
     }
 
     private void ConnectAreas()
@@ -45,15 +45,26 @@ public sealed class GasValve : MonoBehaviour
         foreach (GasArea area in FindObjectsByType<GasArea>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (area.ValveId != valveId)
+            {
                 continue;
+            }
+
             TimeFlagWolrdRoot world = area.GetComponentInParent<TimeFlagWolrdRoot>(true);
             if (world == null)
+            {
                 continue;
+            }
+
             if (world.TimeFlag == TimeFlag.Present)
+            {
                 presentGas = area;
+            }
             else
+            {
                 pastGas = area;
+            }
         }
+
         ApplyState();
     }
 
@@ -64,7 +75,10 @@ public sealed class GasValve : MonoBehaviour
     {
         isOpen = !isOpen;
         if (!isOpen)
+        {
             hasClosedInPast = true;
+        }
+
         ApplyState();
     }
 
@@ -78,8 +92,13 @@ public sealed class GasValve : MonoBehaviour
     private void ApplyState()
     {
         if (pastGas != null)
+        {
             pastGas.SetLeaking(isOpen);
+        }
+
         if (presentGas != null)
+        {
             presentGas.SetLeaking(!hasClosedInPast);
+        }
     }
 }

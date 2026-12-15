@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-05
-/// 기능: 켜진 밸브 수에 따라 수위를 합산하고 시대별 물 색상과 물 접촉 사망을 처리한다.
-/// </summary>
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -20,6 +15,7 @@ public sealed class SewerWaterArea : MonoBehaviour
     public Transform SurfaceVisual;
 
     public int ValveCount => valves.Count;
+
     public int ActiveValveCount
     {
         get
@@ -28,11 +24,15 @@ public sealed class SewerWaterArea : MonoBehaviour
             foreach (SewerValve valve in valves)
             {
                 if (valve != null && valve.IsOpen)
+                {
                     count++;
+                }
             }
+
             return count;
         }
     }
+
     public float MaximumDepth => valves.Count * Mathf.Max(0f, HeightPerValve);
     public float TargetDepth => ActiveValveCount * Mathf.Max(0f, HeightPerValve);
     public float Depth => depth;
@@ -51,6 +51,7 @@ public sealed class SewerWaterArea : MonoBehaviour
     private readonly List<SewerValve> valves = new();
     private BoxCollider2D area;
     private float depth;
+    private Bounds previousVisualBounds;
     private AudioSource waterRiseSound;
     private float bottomOffset;
     private TimeShiftController timeShift;
@@ -71,8 +72,11 @@ public sealed class SewerWaterArea : MonoBehaviour
             waterRenderer = WaterVisual.GetComponent<Renderer>();
             waterProperties = new MaterialPropertyBlock();
             if (waterRenderer != null)
+            {
                 waterRenderer.GetPropertyBlock(waterProperties);
+            }
         }
+
         bottomOffset = area.offset.y - area.size.y * 0.5f;
         UpdateVolume();
         UpdateVisuals();
@@ -88,6 +92,7 @@ public sealed class SewerWaterArea : MonoBehaviour
             timeShift.WorldsReady += CollectValves;
             flag = timeShift.CurrentFlag;
         }
+
         CollectValves();
         UpdateWaterColors(flag);
     }
@@ -108,7 +113,9 @@ public sealed class SewerWaterArea : MonoBehaviour
     private void UpdateWaterColors(TimeFlag flag)
     {
         if (waterRenderer == null || waterProperties == null)
+        {
             return;
+        }
 
         Color shallow = presentShallowColor;
         Color deep = presentDeepColor;
@@ -119,6 +126,7 @@ public sealed class SewerWaterArea : MonoBehaviour
             deep = pastDeepColor;
             foam = pastFoamColor;
         }
+
         waterProperties.SetColor(shallowColorId, shallow);
         waterProperties.SetColor(deepColorId, deep);
         waterProperties.SetColor(foamColorId, foam);
@@ -131,9 +139,30 @@ public sealed class SewerWaterArea : MonoBehaviour
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player != null && player.TryGetComponent(out Collider2D playerCollider))
+            {
                 HeightPerValve = playerCollider.bounds.size.y * Mathf.Max(0.01f, PlayerHeightMultiplier);
+            }
         }
+
         UpdateVolume();
+        UpdateVisuals();
+    }
+
+    private void OnValidate()
+    {
+        area = GetComponent<BoxCollider2D>();
+        waterRenderer = WaterVisual != null ? WaterVisual.GetComponent<Renderer>() : null;
+        if (waterRenderer != null)
+        {
+            if (waterProperties == null)
+            {
+                waterProperties = new MaterialPropertyBlock();
+            }
+
+            waterRenderer.GetPropertyBlock(waterProperties);
+        }
+
+        UpdateWaterColors(timeShift != null ? timeShift.CurrentFlag : TimeFlag.Present);
         UpdateVisuals();
     }
 
@@ -143,14 +172,19 @@ public sealed class SewerWaterArea : MonoBehaviour
             FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (valve.WaterArea == this)
+            {
                 RegisterValve(valve);
+            }
         }
     }
 
     public void RegisterValve(SewerValve valve)
     {
         if (valve == null || valve.WaterArea != this || valves.Contains(valve))
+        {
             return;
+        }
+
         valve.InitializeState();
         valves.Add(valve);
     }
@@ -169,26 +203,54 @@ public sealed class SewerWaterArea : MonoBehaviour
         float target = TargetDepth;
         float speed = RiseSpeed;
         if (depth > target)
+        {
             speed = DrainSpeed;
+        }
+
         float nextDepth = Mathf.MoveTowards(depth, target, Mathf.Max(0f, speed) * Time.fixedDeltaTime);
         GameSfx.SetLoop(gameObject, ref waterRiseSound, GameSfx.Cue.WaterUp, nextDepth > depth);
-        depth = nextDepth;
-        UpdateVisuals();
+        if (depth != nextDepth || !previousVisualBounds.Equals(area.bounds))
+        {
+            depth = nextDepth;
+            UpdateVisuals();
+        }
+
         if (depth <= 0.001f)
+        {
             return;
+        }
 
         ContactFilter2D filter = ContactFilter2D.noFilter;
         int count = area.Overlap(filter, hits);
         for (int i = 0; i < count; i++)
         {
+            GameObject owner = hits[i].attachedRigidbody != null
+                ? hits[i].attachedRigidbody.gameObject
+                : hits[i].gameObject;
+            if (!owner.CompareTag("Player"))
+            {
+                continue;
+            }
+
             Health health = hits[i].GetComponentInParent<Health>();
             if (health == null || !health.CompareTag("Player") || health.IsDead
                 || hits[i].bounds.min.y >= SurfaceY - 0.02f)
             {
                 continue;
             }
+
+            GameSfx.PlayAt(GameSfx.Cue.SW_Splash, hits[i].bounds.center);
             health.TakeDamage(int.MaxValue, DamageSource.Environment);
             break;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (depth > 0.001f)
+        {
+            float ratio = depth / Mathf.Max(0.001f, MaximumDepth);
+            GameSfx.SetAmbienceLayer(GameSfx.Cue.SW_Water, Mathf.Lerp(0.4f, 1f, ratio));
         }
     }
 
@@ -197,7 +259,10 @@ public sealed class SewerWaterArea : MonoBehaviour
         Vector2 size = area.size;
         float height = Mathf.Max(0.001f, Mathf.Max(MaximumDepth, depth)) / Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.y));
         if (Mathf.Approximately(size.y, height))
+        {
             return;
+        }
+
         size.y = height;
         area.size = size;
         Vector2 offset = area.offset;
@@ -208,6 +273,7 @@ public sealed class SewerWaterArea : MonoBehaviour
     private void UpdateVisuals()
     {
         Bounds bounds = area.bounds;
+        previousVisualBounds = bounds;
         if (WaterVisual != null)
         {
             WaterVisual.gameObject.SetActive(depth > 0.001f);
@@ -216,11 +282,13 @@ public sealed class SewerWaterArea : MonoBehaviour
             WaterVisual.localScale = new Vector3(bounds.size.x / Mathf.Abs(transform.lossyScale.x),
                 depth / Mathf.Abs(transform.lossyScale.y), 1f);
         }
+
         if (waterRenderer != null)
         {
             waterProperties.SetVector(waterSizeId, new Vector4(bounds.size.x, depth, 0f, 0f));
             waterRenderer.SetPropertyBlock(waterProperties);
         }
+
         if (SurfaceVisual != null)
         {
             SurfaceVisual.gameObject.SetActive(depth > 0.001f);

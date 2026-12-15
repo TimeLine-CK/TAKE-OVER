@@ -20,7 +20,7 @@ TagManager:
   - Enemy
   - CarrierStop
   - Mirror
-  - 
+  - BackgroundBlur
   - 
   - 
   - 
@@ -47,6 +47,9 @@ TagManager:
     locked: 0
   - name: MiddleGround
     uniqueID: 3118542285
+    locked: 0
+  - name: Player
+    uniqueID: 294490990
     locked: 0
   - name: Floor
     uniqueID: 3627470931

@@ -1,28 +1,23 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-11-02
-/// 기능: 플레이어를 추적하고 Ctrl과 화면 가장자리의 마우스 위치로 주변을 둘러본다.
-/// </summary>
-
 using UnityEngine;
 
 public sealed class CameraFollow2D : MonoBehaviour
 {
     public Collider2D CameraBounds => cameraBounds;
 
-    [SerializeField] private Transform target;                          // 추적할 플레이어
-    [SerializeField] private Collider2D cameraBounds;                   // 카메라가 벗어나지 않을 맵 경계
-    [SerializeField] private Vector2 deadZoneSize = new(3f, 1.5f);      // 카메라가 멈추는 영역
-    [SerializeField] private float followSharpness = 6f;                // 추적 반응 속도
-    [SerializeField] private float lookAheadDistance = 2f;              // 이동 방향을 미리 보여주는 거리
-    [SerializeField] private float lookAheadSharpness = 4f;             // 시점 전환 반응 속도
-    [SerializeField, Min(0f)] private float peekDistance = 7.5f;         // 둘러보기 이동 속도
+    [SerializeField] private Transform target; // 추적할 플레이어
+    [SerializeField] private Collider2D cameraBounds; // 카메라가 벗어나지 않을 맵 경계
+    [SerializeField] private Vector2 deadZoneSize = new(3f, 1.5f); // 카메라가 멈추는 영역
+    [SerializeField] private float followSharpness = 6f; // 추적 반응 속도
+    [SerializeField] private float lookAheadDistance = 2f; // 이동 방향을 미리 보여주는 거리
+    [SerializeField] private float lookAheadSharpness = 4f; // 시점 전환 반응 속도
+    [SerializeField, Min(0f)] private float peekDistance = 7.5f; // 둘러보기 이동 속도
     [SerializeField, Range(0.05f, 0.45f)] private float peekEdgeWidth = 0.18f; // 둘러보기가 시작되는 화면 가장자리 비율
-    [SerializeField, Min(0f)] private float peekSharpness = 6f;          // 둘러보기와 복귀 반응 속도
+    [SerializeField, Min(0f)] private float peekSharpness = 6f; // 둘러보기와 복귀 반응 속도
 
-    private Rigidbody2D targetBody;         // 추적 대상의 이동 속도를 읽는 리지드바디
-    private Camera currentCamera;           // 화면 크기를 계산할 카메라
-    private float lookDirection;            // 현재 바라볼 수평 방향
-    private float currentLookAhead;         // 현재 적용된 시선 선행 거리
+    private Rigidbody2D targetBody; // 추적 대상의 이동 속도를 읽는 리지드바디
+    private Camera currentCamera; // 화면 크기를 계산할 카메라
+    private float lookDirection; // 현재 바라볼 수평 방향
+    private float currentLookAhead; // 현재 적용된 시선 선행 거리
     private PlayerInputReader inputReader;
     private Vector3 followPosition;
     private Vector2 currentPeekOffset;
@@ -40,7 +35,9 @@ public sealed class CameraFollow2D : MonoBehaviour
             GameObject player = GameObject.FindGameObjectWithTag("Player");
 
             if (player != null)
+            {
                 target = player.transform;
+            }
         }
 
         if (target != null)
@@ -62,7 +59,9 @@ public sealed class CameraFollow2D : MonoBehaviour
     private void LateUpdate()
     {
         if (target == null)
+        {
             return;
+        }
 
         Vector3 current = followPosition;
         Vector3 desired = current;
@@ -73,7 +72,9 @@ public sealed class CameraFollow2D : MonoBehaviour
         }
 
         if (Mathf.Abs(horizontalSpeed) > 0.1f)
+        {
             lookDirection = Mathf.Sign(horizontalSpeed);
+        }
 
         float lookAheadBlend = 1f - Mathf.Exp(-lookAheadSharpness * Time.unscaledDeltaTime);
         currentLookAhead = Mathf.Lerp(currentLookAhead, lookDirection * lookAheadDistance, lookAheadBlend);
@@ -83,10 +84,14 @@ public sealed class CameraFollow2D : MonoBehaviour
         Vector2 halfDeadZone = deadZoneSize * 0.5f;
 
         if (Mathf.Abs(distance.x) > halfDeadZone.x)
+        {
             desired.x = focusPosition.x - Mathf.Sign(distance.x) * halfDeadZone.x;
+        }
 
         if (Mathf.Abs(distance.y) > halfDeadZone.y)
+        {
             desired.y = focusPosition.y - Mathf.Sign(distance.y) * halfDeadZone.y;
+        }
 
         float blend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
         followPosition = ClampToBounds(Vector3.Lerp(current, desired, blend));
@@ -99,9 +104,17 @@ public sealed class CameraFollow2D : MonoBehaviour
             float peekBlend = 1f - Mathf.Exp(-peekSharpness * Time.unscaledDeltaTime);
             currentPeekOffset = Vector2.Lerp(currentPeekOffset, Vector2.zero, peekBlend);
             if (currentPeekOffset.sqrMagnitude < 0.000001f)
+            {
                 currentPeekOffset = Vector2.zero;
+            }
         }
-        Vector3 position = ClampToBounds(followPosition + (Vector3)currentPeekOffset);
+
+        Vector3 position = followPosition;
+        if (currentPeekOffset != Vector2.zero)
+        {
+            position = ClampToBounds(followPosition + (Vector3)currentPeekOffset);
+        }
+
         currentPeekOffset = position - followPosition;
         transform.position = position;
     }
@@ -118,6 +131,7 @@ public sealed class CameraFollow2D : MonoBehaviour
             isPeeking = false;
             return false;
         }
+
         Rect viewport = currentCamera.pixelRect;
         Vector2 pointer = inputReader.PointerPosition;
         if (viewport.width <= 0f || viewport.height <= 0f
@@ -145,13 +159,17 @@ public sealed class CameraFollow2D : MonoBehaviour
             isPeeking = false;
             return Vector2.zero;
         }
+
         if (!isPeeking)
         {
-            if (Mathf.Approximately(GetEdgeStrength(viewportPosition.x), 0f)
-                && Mathf.Approximately(GetEdgeStrength(viewportPosition.y), 0f))
+            if (Mathf.Approximately(GetEdgeStrength(viewportPosition.x), 0f) && Mathf.Approximately(GetEdgeStrength(viewportPosition.y), 0f))
+            {
                 return Vector2.zero;
+            }
+
             isPeeking = true;
         }
+
         return direction.normalized * Mathf.InverseLerp(0.12f, 1f, distance);
     }
 
@@ -168,21 +186,32 @@ public sealed class CameraFollow2D : MonoBehaviour
     private Vector3 ClampToBounds(Vector3 position)
     {
         if (cameraBounds == null || currentCamera == null || !currentCamera.orthographic)
+        {
             return position;
+        }
 
         Bounds bounds = cameraBounds.bounds;
         float halfHeight = currentCamera.orthographicSize;
         float halfWidth = halfHeight * currentCamera.aspect;
 
         if (bounds.size.x <= halfWidth * 2f)
+        {
             position.x = bounds.center.x;
+        }
         else
+        {
             position.x = Mathf.Clamp(position.x, bounds.min.x + halfWidth, bounds.max.x - halfWidth);
+        }
 
         if (bounds.size.y <= halfHeight * 2f)
+        {
             position.y = bounds.center.y;
+
+        }
         else
+        {
             position.y = Mathf.Clamp(position.y, bounds.min.y + halfHeight, bounds.max.y - halfHeight);
+        }
 
         return position;
     }

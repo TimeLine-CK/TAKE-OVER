@@ -1,8 +1,3 @@
-/// <summary>
-/// 스크립트 최종 수정일: 2026-10-16
-/// 기능: 정상 콘솔에서 가스를 제어하고 파손 콘솔에는 고장 안내를 표시한다.
-/// </summary>
-
 using UnityEngine;
 
 public sealed class GasConsole : Interactable
@@ -15,11 +10,17 @@ public sealed class GasConsole : Interactable
     private void Awake()
     {
         if (valve != null)
+        {
             return;
+        }
+
         foreach (GasValve candidate in FindObjectsByType<GasValve>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (candidate.ValveId != valveId)
+            {
                 continue;
+            }
+
             valve = candidate;
             break;
         }
@@ -33,16 +34,24 @@ public sealed class GasConsole : Interactable
     public override string GetPrompt(TimeFlag currentFlag)
     {
         if (isBroken)
+        {
             return "Console damaged - try the past";
+        }
+
         if (valve != null && !valve.IsOpen)
+        {
             return "F - Open valve";
+        }
+
         return "F - Shut off gas";
     }
 
     public override void Interact(PlayerInteractor player)
     {
         if (!isBroken && valve != null)
+        {
             valve.Toggle();
+        }
     }
 
     /// <summary>
@@ -51,12 +60,21 @@ public sealed class GasConsole : Interactable
     private void Update()
     {
         if (indicator == null)
+        {
             return;
+        }
+
         if (isBroken)
+        {
             indicator.color = new Color(1f, 0.2f, 0.15f);
+        }
         else if (valve != null && !valve.IsOpen)
+        {
             indicator.color = new Color(0.2f, 1f, 0.65f);
+        }
         else
+        {
             indicator.color = new Color(1f, 0.7f, 0.2f);
+        }
     }
 }
