@@ -28,6 +28,12 @@ public sealed class RollingCarrier : Interactable
     private Health playerHealth;
     private PlayerInteractor controller;
     private float speed;
+    private bool isFreeRolling;
+    private float supportVelocityX;
+    private Rigidbody2D lastSupportBody;
+    private double lastSupportStep = double.NegativeInfinity;
+    private double scheduledMoveTime = -1d;
+    private float scheduledMoveX;
     private float rollSpeed;
     private bool wasFreeRolling;
     private Vector2 spawnPosition;
@@ -48,6 +54,15 @@ public sealed class RollingCarrier : Interactable
         }
 
         platformMoved = true;
+        lastSupportBody = platform;
+        lastSupportStep = Time.fixedTimeAsDouble;
+        supportVelocityX = Time.fixedDeltaTime > 0f ? movement.x / Time.fixedDeltaTime : 0f;
+        if (controller == null && isFreeRolling)
+        {
+            // 타격 후 수평 이동은 월드 속도로 계산하므로 발판은 높이만 맞춘다.
+            movement.x = 0f;
+        }
+
         movement = LimitFallAgainstCharacters(movement);
         MovingPlatform.MoveRiders(bodyCollider, body, movement, Vector2.zero, platformRiders);
         body.position += movement;
@@ -124,9 +139,9 @@ public sealed class RollingCarrier : Interactable
     }
 
     /// <summary>
-    /// 공격 방향의 수평 성분으로 이동 방향과 초기 속도를 정한다.
+    /// 공격자와 카트가 같은 이동 발판 위에 있을 때만 발판 속도를 더한다.
     /// </summary>
-    public void Hit(Vector2 direction)
+    public void Hit(Vector2 direction, float frameVelocityX = 0f, Rigidbody2D hitterSupport = null)
     {
         if (Mathf.Abs(direction.x) < 0.01f || IsStanding())
         {
@@ -138,13 +153,32 @@ public sealed class RollingCarrier : Interactable
             controller.StopInteraction();
         }
 
-        float nextDirection = Mathf.Sign(direction.x);
-        if (Mathf.Abs(speed) < 0.001f || Mathf.Sign(speed) != nextDirection)
+        bool sameMovingPlatform = hitterSupport != null && hitterSupport == lastSupportBody
+            && Time.fixedTimeAsDouble - lastSupportStep <= Time.fixedDeltaTime * 1.5;
+        float nextSpeed = Mathf.Sign(direction.x) * Mathf.Max(0f, hitSpeed)
+            + (sameMovingPlatform ? frameVelocityX : 0f);
+        if (!isFreeRolling || Mathf.Abs(speed) < 0.001f || Mathf.Sign(speed) != Mathf.Sign(nextSpeed))
         {
             struckRobots.Clear();
         }
 
-        speed = Mathf.Sign(direction.x) * Mathf.Max(0f, hitSpeed);
+        speed = nextSpeed;
+        isFreeRolling = true;
+    }
+
+    private void StopRolling()
+    {
+        speed = 0f;
+        isFreeRolling = false;
+        supportVelocityX = 0f;
+    }
+
+    private void ResetRollingState()
+    {
+        StopRolling();
+        wasFreeRolling = false;
+        lastSupportBody = null;
+        lastSupportStep = double.NegativeInfinity;
     }
 
     public override bool CanInteractWith(PlayerInteractor player, TimeFlag flag)
@@ -218,8 +252,7 @@ public sealed class RollingCarrier : Interactable
         }
 
         controller = player;
-        speed = 0f;
-        wasFreeRolling = false;
+        ResetRollingState();
         return true;
     }
 
@@ -231,13 +264,15 @@ public sealed class RollingCarrier : Interactable
         }
 
         controller = null;
-        speed = 0f;
+        StopRolling();
     }
 
     private void OnDisable()
     {
+        ResetRollingState();
+        scheduledMoveTime = -1d;
+        platformMoved = false;
         rollSpeed = 0f;
-        wasFreeRolling = false;
         if (controller != null)
         {
             controller.StopInteraction();
@@ -253,10 +288,10 @@ public sealed class RollingCarrier : Interactable
             controller.StopInteraction();
         }
 
-        speed = 0f;
+        ResetRollingState();
+        scheduledMoveTime = -1d;
         verticalSpeed = 0f;
         rollSpeed = 0f;
-        wasFreeRolling = false;
         platformMoved = false;
         struckRobots.Clear();
         RestoreRobotContacts(true);
@@ -285,15 +320,20 @@ public sealed class RollingCarrier : Interactable
             return;
         }
 
+        if (!platformMoved)
+        {
+            supportVelocityX = 0f;
+        }
+
         float impactSpeed = speed;
         float movementSpeed = speed;
         if (controller != null)
         {
-            speed = 0f;
+            StopRolling();
             impactSpeed = 0f;
             movementSpeed = Mathf.Clamp(playerInput.Move.x, -1f, 1f) * Mathf.Max(0f, pushSpeed);
         }
-        else if (Mathf.Abs(movementSpeed) < 0.001f)
+        else if (!isFreeRolling)
         {
             movementSpeed = GetPushSpeed();
         }
@@ -396,21 +436,38 @@ public sealed class RollingCarrier : Interactable
             playerCollider.attachedRigidbody.position += new Vector2(movement.x, 0f);
         }
 
+        scheduledMoveTime = Time.fixedTimeAsDouble;
+        scheduledMoveX = movement.x;
         body.MovePosition(body.position + movement);
-        speed = Mathf.MoveTowards(speed, 0f, Mathf.Max(0f, deceleration) * Time.fixedDeltaTime);
+        bool resumedPlatformCarry = false;
+        if (isFreeRolling)
+        {
+            float targetSpeed = platformMoved ? supportVelocityX : 0f;
+            speed = Mathf.MoveTowards(speed, targetSpeed, Mathf.Max(0f, deceleration) * Time.fixedDeltaTime);
+            if (Mathf.Abs(speed - targetSpeed) <= 0.001f)
+            {
+                resumedPlatformCarry = platformMoved && Mathf.Abs(supportVelocityX) > 0.05f;
+                StopRolling();
+            }
+        }
+
         rollSpeed = Mathf.Abs(movement.x) / Time.fixedDeltaTime;
         if (controller == null && Mathf.Abs(impactSpeed) > 0.3f && rollSpeed > 0.05f)
         {
             wasFreeRolling = true;
         }
 
-        if (wasFreeRolling && (rollSpeed <= 0.05f || speed == 0f))
+        if (wasFreeRolling && !isFreeRolling)
         {
-            GameSfx.PlayAt(GameSfx.Cue.CT003_PushStop, body.position);
+            if (!resumedPlatformCarry)
+            {
+                GameSfx.PlayAt(GameSfx.Cue.CT003_PushStop, body.position);
+            }
+
             wasFreeRolling = false;
         }
 
-        if (!platformMoved && speed == 0f && fallDistance == 0f && movement == Vector2.zero)
+        if (!platformMoved && !isFreeRolling && fallDistance == 0f && movement == Vector2.zero)
         {
             struckRobots.Clear();
         }
@@ -527,6 +584,8 @@ public sealed class RollingCarrier : Interactable
             }
         }
 
+        // 다른 카트는 턱이나 발판으로 쓰지 않고 수평 이동만 막는다.
+        wallLimit = LimitDistanceToCarriers(direction, wallLimit);
         float limit = Mathf.Min(wallLimit, stepLimit);
         if (wallLimit > stepLimit && HasStepClearance(direction, wallLimit, stepLift, filter))
         {
@@ -536,10 +595,46 @@ public sealed class RollingCarrier : Interactable
 
         if (limit < requested)
         {
-            speed = 0f;
+            StopRolling();
         }
 
         return direction * limit;
+    }
+
+    private float LimitDistanceToCarriers(float direction, float wallLimit)
+    {
+        ContactFilter2D filter = new();
+        filter.SetLayerMask(1 << gameObject.layer);
+        filter.useTriggers = false;
+        // MovePosition은 물리 계산 때 반영되므로 이번 스텝에 마주 오는 카트까지 검사한다.
+        float probeDistance = wallLimit + StepClearance + Physics2D.maxTranslationSpeed * Time.fixedDeltaTime;
+        int count = bodyCollider.Cast(Vector2.right * direction, filter, hits, probeDistance);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit2D hit = hits[i];
+            if (hit.normal.y >= 0.5f || hit.rigidbody == null || hit.rigidbody == body
+                || !hit.rigidbody.TryGetComponent(out RollingCarrier other))
+            {
+                continue;
+            }
+
+            // 이미 겹쳤다면 상대 중심에서 멀어지는 방향으로는 빠져나갈 수 있다.
+            if (hit.distance <= 0.0001f
+                && (hit.collider.bounds.center.x - bodyCollider.bounds.center.x) * direction <= 0f)
+            {
+                continue;
+            }
+
+            float gap = hit.distance;
+            if (other.scheduledMoveTime == Time.fixedTimeAsDouble)
+            {
+                gap += Mathf.Min(0f, other.scheduledMoveX * direction);
+            }
+
+            wallLimit = Mathf.Min(wallLimit, Mathf.Max(0f, gap - StepClearance));
+        }
+
+        return wallLimit;
     }
 
     private bool HasStepClearance(float direction, float distance, float lift, ContactFilter2D filter)
@@ -683,7 +778,16 @@ public sealed class RollingCarrier : Interactable
             }
         }
 
-        distance = Mathf.MoveTowards(0f, exit, Mathf.Max(1.5f, pushSpeed) * Time.fixedDeltaTime);
+        // 가장자리에서 밀려나는 방향과 거리는 앞서 검사한 입력 이동량과 다를 수 있다.
+        float direction = Mathf.Sign(exit);
+        float requested = Mathf.Min(Mathf.Abs(exit), Mathf.Max(1.5f, pushSpeed) * Time.fixedDeltaTime);
+        float limit = LimitDistanceToCarriers(direction, requested);
+        if (limit < requested)
+        {
+            StopRolling();
+        }
+
+        distance = direction * limit;
     }
 
     private bool RecoverPlatformSupport(ContactFilter2D filter, float distance, ref float fallDistance)

@@ -35,6 +35,7 @@ public sealed class PauseMenuController : MonoBehaviour
     }
 
     private static PauseMenuController instance;
+    private static int escapeConsumedFrame = -1;
     private bool isPaused;
     private bool isTitleScene;
     private MenuAction pendingAction;
@@ -57,7 +58,10 @@ public sealed class PauseMenuController : MonoBehaviour
     private static void ResetInstance()
     {
         instance = null;
+        escapeConsumedFrame = -1;
     }
+
+    public static void ConsumeEscapeThisFrame() => escapeConsumedFrame = Time.frameCount;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Initialize()
@@ -104,6 +108,11 @@ public sealed class PauseMenuController : MonoBehaviour
 
     private void Update()
     {
+        if (escapeConsumedFrame == Time.frameCount)
+        {
+            return;
+        }
+
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             return;
@@ -253,25 +262,27 @@ public sealed class PauseMenuController : MonoBehaviour
 
     public void OpenContinue()
     {
-        ShowConfirmation(MenuAction.Continue, ContinueButton, "게임을 계속하시겠습니까?", "예", "아니요");
+        ShowConfirmation(MenuAction.Continue, ContinueButton,
+            "게임을 계속하시겠습니까?", "예", "아니요", confirmByDefault: true);
     }
 
     public void OpenRestart()
     {
         ShowConfirmation(MenuAction.Restart, EscapeButton,
-            "마지막 체크포인트에서 다시 시작하겠습니까?", "다시시작", "취소");
+            "마지막 체크포인트에서 다시 시작하겠습니까?", "다시시작", "취소", confirmByDefault: false);
     }
 
     public void OpenExit()
     {
-        ShowConfirmation(MenuAction.Exit, ExitButton, "타이틀로 돌아가시겠습니까?", "예", "아니요");
+        ShowConfirmation(MenuAction.Exit, ExitButton,
+            "타이틀로 돌아가시겠습니까?", "예", "아니요", confirmByDefault: false);
     }
 
     /// <summary>
     /// 선택한 상단 항목 옆에 확인 메뉴를 열고 해당 항목의 연결선을 켠다.
     /// </summary>
     private void ShowConfirmation(MenuAction action, PauseMenuButton button,
-        string question, string confirm, string cancel)
+        string question, string confirm, string cancel, bool confirmByDefault)
     {
         if (!IsPaused)
         {
@@ -290,7 +301,10 @@ public sealed class PauseMenuController : MonoBehaviour
         button.ShowSelection(true);
         if (EventSystem.current != null)
         {
-            EventSystem.current.SetSelectedGameObject(CancelLabel.GetComponentInParent<PauseMenuButton>().gameObject);
+            TMP_Text targetLabel = confirmByDefault ? ConfirmLabel : CancelLabel;
+            PauseMenuButton targetButton = targetLabel.GetComponentInParent<PauseMenuButton>();
+            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current.SetSelectedGameObject(targetButton.gameObject);
         }
     }
 

@@ -192,6 +192,7 @@ public sealed class TimeShiftController : MonoBehaviour
 
         HitStopController.Cancel();
         GetComponent<PlayerCombat>()?.ClearEffects();
+        shiftVfxPlayer?.Warmup();
         transitionRoutine = StartCoroutine(PrepareTimeShift());
         return true;
     }

@@ -10,6 +10,7 @@ public sealed class MovingPlatform : MonoBehaviour
 
     private Rigidbody2D body;
     public bool MovingToEnd => movingToEnd;
+    public Vector2 Velocity => previousVelocity;
 
     private Collider2D bodyCollider;
     private Collider2D playerCollider;

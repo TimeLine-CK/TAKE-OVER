@@ -16,6 +16,7 @@ public sealed class PlayerCombat : MonoBehaviour
     [SerializeField, Range(1, 8)] private int slashEffectPoolSize = 4; // 미리 생성할 베기 이펙트 수
 
     private PlayerInputReader inputReader; // 공격 입력을 제공하는 컴포넌트
+    private Health health;
     private PlayerMotor motor; // 현재 바라보는 방향을 제공하는 컴포넌트
     private TimeShiftController timeShift; // 시간 전환 준비 중 공격을 제한할 컴포넌트
     private Rigidbody2D body; // 공격 판정 기준이 되는 물리 위치
@@ -27,6 +28,9 @@ public sealed class PlayerCombat : MonoBehaviour
     private SlashEffect[] slashEffects; // 재사용할 베기 이펙트 목록
     private int consecutiveHits;
     private bool slashArmed;
+    private float attackStartedAt;
+    private bool queuedAttack;
+    private Vector2 queuedAttackDirection;
 
     /// <summary>
     /// 공격 처리에 필요한 플레이어 컴포넌트를 초기화한다.
@@ -34,6 +38,7 @@ public sealed class PlayerCombat : MonoBehaviour
     private void Awake()
     {
         inputReader = GetComponent<PlayerInputReader>();
+        health = GetComponent<Health>();
         motor = GetComponent<PlayerMotor>();
         timeShift = GetComponent<TimeShiftController>();
         body = GetComponent<Rigidbody2D>();
@@ -50,22 +55,70 @@ public sealed class PlayerCombat : MonoBehaviour
         CreateSlashEffectPool();
     }
 
+    private void OnEnable()
+    {
+        if (health != null)
+        {
+            health.Damaged += OnDamaged;
+        }
+    }
+
+    private void OnDamaged(DamageSource source)
+    {
+        // 피격 애니메이션으로 전환되지 않아도 이전 공격의 판정을 남기지 않는다.
+        slashArmed = false;
+        queuedAttack = false;
+    }
+
+    private bool CanAttack()
+    {
+        return isActiveAndEnabled && inputReader.isActiveAndEnabled && motor.isActiveAndEnabled
+            && animator != null && animator.isActiveAndEnabled && (health == null || !health.IsDead)
+            && !DialogueController.IsOpen && !SceneTransition.IsTransitioning
+            && (timeShift == null || !timeShift.IsPreparing);
+    }
+
     /// <summary>
     /// 공격 입력을 소비하고 공격 범위 표시 시간을 갱신한다.
     /// </summary>
     private void Update()
     {
-        if (HitStopController.IsActive || Time.timeScale <= 0f)
+        if (HitStopController.IsActive)
         {
             return;
         }
 
-        if (inputReader.ConsumeAttackPressed())
+        if (Time.timeScale <= 0f)
         {
-            if (timeShift == null || !timeShift.IsPreparing)
-            {
-                Attack(GetPointerAimDirection());
-            }
+            queuedAttack = false;
+            return;
+        }
+
+        bool pressed = inputReader.ConsumeAttackPressed();
+        if (!CanAttack())
+        {
+            slashArmed = false;
+            queuedAttack = false;
+            return;
+        }
+
+        bool playingAttack = animator.IsPlayingAttack;
+        if (slashArmed && !playingAttack && Time.time - attackStartedAt > 0.05f)
+        {
+            slashArmed = false;
+        }
+
+        if (pressed)
+        {
+            // 연타는 한 번만 예약하고 현재 휘두르는 방향은 그대로 유지한다.
+            queuedAttack = true;
+            queuedAttackDirection = GetPointerAimDirection();
+        }
+
+        if (queuedAttack && !slashArmed && !playingAttack)
+        {
+            queuedAttack = false;
+            Attack(queuedAttackDirection);
         }
 
         if (attackDebugRemaining > 0f)
@@ -76,7 +129,7 @@ public sealed class PlayerCombat : MonoBehaviour
     }
 
     /// <summary>
-    /// 지정한 방향으로 애니메이션, 이펙트, 타격 판정을 실행한다.
+    /// 공격 방향을 확정하고 애니메이션의 유효 프레임을 기다린다.
     /// </summary>
     private void Attack(Vector2 direction)
     {
@@ -90,12 +143,8 @@ public sealed class PlayerCombat : MonoBehaviour
         motor.ApplyFacing(attackAimDirection.x);
 
         slashArmed = true;
+        attackStartedAt = Time.time;
         animator.PlayAttack();
-
-        Vector2 attackCenter = GetAttackCenter();
-        attackDebugRemaining = 0.15f;
-
-        ApplyDamage(attackCenter, collideBoxSize, GetAttackAngle());
     }
 
     /// <summary>
@@ -145,7 +194,15 @@ public sealed class PlayerCombat : MonoBehaviour
         if (carrier != null)
         {
             consecutiveHits = 0;
-            carrier.Hit(attackAimDirection);
+            float frameVelocityX = 0f;
+            Collider2D ground = motor.GroundCollider;
+            Rigidbody2D support = ground != null ? ground.attachedRigidbody : null;
+            if (support != null && support.TryGetComponent(out MovingPlatform platform))
+            {
+                frameVelocityX = platform.Velocity.x;
+            }
+
+            carrier.Hit(attackAimDirection, frameVelocityX, support);
             GameSfx.Play(GameSfx.Cue.CB005_EnvHit);
             return;
         }
@@ -181,6 +238,7 @@ public sealed class PlayerCombat : MonoBehaviour
     public void ClearEffects()
     {
         slashArmed = false;
+        queuedAttack = false;
         if (slashEffects != null)
         {
             foreach (SlashEffect effect in slashEffects)
@@ -198,24 +256,40 @@ public sealed class PlayerCombat : MonoBehaviour
 
     private void OnDisable()
     {
+        if (health != null)
+        {
+            health.Damaged -= OnDamaged;
+        }
+
         consecutiveHits = 0;
         ClearEffects();
     }
 
     /// <summary>
-    /// 공격 방향을 유지하며 플레이어를 따라가는 베기 이펙트를 재생한다.
+    /// 히트스톱이 시작되기 전에 같은 프레임의 궤적과 화면 효과를 먼저 표시한다.
     /// </summary>
     public void PlayAttackSwing()
     {
-        if (!isActiveAndEnabled || !slashArmed)
+        if (!slashArmed)
         {
             return;
         }
 
-        float facing = motor.FacingDirection;
-        Vector2 direction = Vector2.right * facing;
-        vfxFeedback?.Pulse(direction, 0.55f);
+        slashArmed = false;
+        if (!CanAttack() || Time.timeScale <= 0f)
+        {
+            queuedAttack = false;
+            return;
+        }
 
+        PlaySlashEffect();
+        vfxFeedback?.Pulse(attackAimDirection, 0.55f);
+        attackDebugRemaining = 0.15f;
+        ApplyDamage(GetAttackCenter(), collideBoxSize, GetAttackAngle());
+    }
+
+    private void PlaySlashEffect()
+    {
         if (slashEffects == null)
         {
             return;
@@ -228,7 +302,7 @@ public sealed class PlayerCombat : MonoBehaviour
         }
 
         Vector2 offset = new(
-            slashEffectOffset.x * Mathf.Abs(transform.lossyScale.x) * facing,
+            slashEffectOffset.x * Mathf.Abs(transform.lossyScale.x) * attackAimDirection.x,
             slashEffectOffset.y * Mathf.Abs(transform.lossyScale.y)
         );
         Vector2 scale = collideBoxSize * (slashEffectScale / DefaultSlashEffectScale);
@@ -245,7 +319,7 @@ public sealed class PlayerCombat : MonoBehaviour
             transform,
             offset,
             scale,
-            direction,
+            attackAimDirection,
             sortingLayer,
             sortingOrder
         );
@@ -289,7 +363,8 @@ public sealed class PlayerCombat : MonoBehaviour
             }
         }
 
-        return null;
+        // 풀이 모두 사용 중이어도 이번 판정의 궤적은 처음부터 다시 표시한다.
+        return slashEffects.Length > 0 ? slashEffects[0] : null;
     }
 
     /// <summary>

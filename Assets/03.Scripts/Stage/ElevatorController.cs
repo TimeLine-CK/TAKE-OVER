@@ -261,6 +261,7 @@ public sealed class ElevatorController : Interactable
 
     private void OnCancel(InputAction.CallbackContext context)
     {
+        PauseMenuController.ConsumeEscapeThisFrame();
         Close();
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -78,6 +79,10 @@ public class RobotEnemy : MonoBehaviour
     private Vector2 launchVelocity;
     private Vector2 startPosition;
     private float originalGravity;
+    private LayerMask originalExcludeLayers;
+    private bool pendingExcludeRestore;
+    private float excludeRestoreTimer;
+    private readonly List<Collider2D> flightOverlaps = new(8);
     private readonly ContactPoint2D[] flightContacts = new ContactPoint2D[8];
     private Collider2D[] childColliders;
     private float attackClipLength;
@@ -90,6 +95,7 @@ public class RobotEnemy : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        originalExcludeLayers = body.excludeLayers;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponentInChildren<Animator>();
@@ -153,6 +159,11 @@ public class RobotEnemy : MonoBehaviour
         {
             attackDelay = Mathf.Max(attackDelay, ReturnAttackDelay);
             body.linearVelocity = savedVelocity;
+            if (IsFlying)
+            {
+                // 시대 전환으로 중단됐던 비행을 이어간다.
+                ExcludeRobotContacts();
+            }
         }
 
         wasEnabled = true;
@@ -164,6 +175,8 @@ public class RobotEnemy : MonoBehaviour
         {
             savedVelocity = body.linearVelocity;
         }
+
+        RestoreExcludedLayers();
     }
 
     private bool CanDetectPlayer()
@@ -330,6 +343,12 @@ public class RobotEnemy : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (pendingExcludeRestore)
+        {
+            excludeRestoreTimer += Time.fixedDeltaTime;
+            TryRestoreRobotContacts();
+        }
+
         if (HitStopController.IsActive)
         {
             return;
@@ -460,6 +479,7 @@ public class RobotEnemy : MonoBehaviour
         launchFloor = floorHeight;
         flightRemaining = Mathf.Max(0f, FlightDuration);
         flightPending = true;
+        ExcludeRobotContacts();
         body.gravityScale = 0f;
         body.linearVelocity = Vector2.zero;
         EnterState(RobotState.Flying);
@@ -485,9 +505,63 @@ public class RobotEnemy : MonoBehaviour
         {
             GameSfx.PlayAt(GameSfx.Cue.CB011_EnemyDown, body.position, 0.6f);
             body.gravityScale = originalGravity;
+            excludeRestoreTimer = 0f;
+            TryRestoreRobotContacts();
             StopMoving();
             attackDelay = Mathf.Max(attackDelay, FlightAttackDelay);
             ResumeTracking(CanDetectPlayer(), awareness.IsReady);
+        }
+    }
+
+    private void ExcludeRobotContacts()
+    {
+        pendingExcludeRestore = false;
+        excludeRestoreTimer = 0f;
+        body.excludeLayers = originalExcludeLayers | (1 << gameObject.layer);
+    }
+
+    private void TryRestoreRobotContacts()
+    {
+        if (excludeRestoreTimer >= 1f || Mathf.Approximately(excludeRestoreTimer, 1f))
+        {
+            RestoreExcludedLayers();
+            return;
+        }
+
+        // 착지한 몸체가 다른 로봇 안에 있으면 물리 엔진이 강제로 밀어내지 않도록 기다린다.
+        ContactFilter2D filter = new();
+        filter.SetLayerMask(1 << gameObject.layer);
+        filter.useTriggers = false;
+        foreach (Collider2D part in childColliders)
+        {
+            if (part == null || !part.isActiveAndEnabled || part.isTrigger || part.attachedRigidbody != body)
+            {
+                continue;
+            }
+
+            int count = part.Overlap(filter, flightOverlaps);
+            for (int i = 0; i < count; i++)
+            {
+                Rigidbody2D other = flightOverlaps[i].attachedRigidbody;
+                if (other != null && other != body && other.TryGetComponent(out RobotEnemy robot)
+                    && !robot.health.IsDead)
+                {
+                    pendingExcludeRestore = true;
+                    return;
+                }
+            }
+        }
+
+        RestoreExcludedLayers();
+    }
+
+    private void RestoreExcludedLayers()
+    {
+        pendingExcludeRestore = false;
+        excludeRestoreTimer = 0f;
+        if (body != null)
+        {
+            body.excludeLayers = originalExcludeLayers;
         }
     }
 
@@ -515,6 +589,7 @@ public class RobotEnemy : MonoBehaviour
         GameSfx.PlayAt(GameSfx.Cue.CB011_EnemyDown, body.position);
         body.linearVelocity = Vector2.zero;
         body.simulated = false;
+        RestoreExcludedLayers();
         if (childColliders != null)
         {
             for (int i = 0; i < childColliders.Length; i++)
@@ -532,6 +607,7 @@ public class RobotEnemy : MonoBehaviour
 
     private void RestoreState()
     {
+        RestoreExcludedLayers();
         flightPending = false;
         flightRemaining = 0f;
         attackDelay = 0f;

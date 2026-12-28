@@ -43,12 +43,30 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
         CreateVideoPlayer();
     }
 
+    private void OnEnable()
+    {
+        Warmup();
+    }
+
+    public void Warmup()
+    {
+        if (isActiveAndEnabled && videoPlayer != null && !videoPlayer.isPrepared)
+        {
+            videoPlayer.Prepare();
+        }
+    }
+
     /// <summary>
     /// 현재 화면을 보관하고 영상이 밝아지는 구간에 목적 시점으로 부드럽게 전환한다.
     /// </summary>
     public IEnumerator Play(Action shiftWorld)
     {
-        int version = playbackVersion;
+        if (!isActiveAndEnabled)
+        {
+            yield break;
+        }
+
+        int version = ++playbackVersion;
         if (videoPlayer == null || videoImage == null || effectMaterial == null)
         {
             shiftWorld?.Invoke();
@@ -58,12 +76,29 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
         if (!videoPlayer.isPrepared)
         {
             videoPlayer.Prepare();
-            // 영상 준비가 늦어져도 즉발 전환 입력을 지연시키지 않는다.
-            shiftWorld?.Invoke();
-            yield break;
+            // 부활 직후에는 영상 준비를 잠시 기다리되 전환 자체가 막히지는 않게 한다.
+            float prepareDeadline = Time.realtimeSinceStartup + 0.25f;
+            while (!videoPlayer.isPrepared)
+            {
+                yield return null;
+                if (version != playbackVersion || !isActiveAndEnabled)
+                {
+                    yield break;
+                }
+
+                if (Time.realtimeSinceStartup >= prepareDeadline)
+                {
+                    shiftWorld?.Invoke();
+                    yield break;
+                }
+            }
         }
 
         yield return new WaitForEndOfFrame();
+        if (version != playbackVersion || !isActiveAndEnabled)
+        {
+            yield break;
+        }
 
         PrepareSourceTexture();
         ScreenCapture.CaptureScreenshotIntoRenderTexture(sourceTexture);
@@ -93,6 +128,10 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
             }
 
             yield return null;
+            if (version != playbackVersion || !isActiveAndEnabled)
+            {
+                yield break;
+            }
         }
 
         StopPlayback();
@@ -112,10 +151,7 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
         if (videoPlayer != null)
         {
             videoPlayer.Stop();
-            if (isActiveAndEnabled)
-            {
-                videoPlayer.Prepare();
-            }
+            Warmup();
         }
 
         currentVideoFrame = 0;
@@ -208,7 +244,6 @@ public sealed class TimeShiftVfxPlayer : MonoBehaviour
         videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
         videoPlayer.sendFrameReadyEvents = true;
         videoPlayer.frameReady += OnFrameReady;
-        videoPlayer.Prepare();
     }
 
     private void OnFrameReady(VideoPlayer source, long frame)
