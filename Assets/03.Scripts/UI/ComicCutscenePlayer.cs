@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -18,6 +19,19 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
         public RectTransform Root => frame.rectTransform;
     }
 
+    [Serializable]
+    private struct Credit
+    {
+        public string role;
+        public string memberName;
+
+        public Credit(string role, string memberName)
+        {
+            this.role = role;
+            this.memberName = memberName;
+        }
+    }
+
     [SerializeField] private RectTransform pageRoot;
     [SerializeField] private Panel[] panels;
     [SerializeField] private UnityEngine.UI.Button skipButton;
@@ -28,7 +42,7 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
     [SerializeField, Min(0f)] private float revealSeconds = 0.55f;
     [SerializeField, Min(0f)] private float holdSeconds = 3.2f;
     [SerializeField, Min(0f)] private float zoomOutSeconds = 0.7f;
-    [SerializeField, Min(0f)] private float finaleSeconds = 2.5f;
+    [SerializeField, Min(0f)] private float finaleSeconds = 1.8f;
     [SerializeField, Min(0f)] private float fadeOutSeconds = 0.4f;
     [SerializeField, Range(1.28f, 1.35f)] private float focusZoom = 1.32f;
 
@@ -37,17 +51,44 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
     [SerializeField] private Color earlierFrame = new(0.37f, 0.48f, 0.55f);
     [SerializeField] private Color earlierArtwork = new(0.65f, 0.69f, 0.73f);
 
+    [SerializeField] private GameObject comicProgress;
+    [SerializeField] private TMP_FontAsset creditsFont;
+    [SerializeField] private AudioSource bgmSource;
+    [SerializeField] private AudioClip creditsBgm;
+    [SerializeField, Range(0f, 1f)] private float creditsBgmVolume = 0.45f;
+    [SerializeField] private Credit[] credits =
+    {
+        new("Producer / System Design", "최승익"),
+        new("Team Leader / Content Design", "남아름"),
+        new("Project Manager / Programming", "이재원"),
+        new("Art Director / Illustration", "오윤빈"),
+        new("2D Animation", "박정훈"),
+        new("Background Art", "이재아"),
+        new("Prop Art", "차수현"),
+        new("UI / UX Design", "이경서"),
+        new("Concept Art / 2D Graphic", "나규희")
+    };
+    [SerializeField] private Credit[] specialThanks =
+    {
+        new("Academic Advisor", "김정선")
+    };
+
+    private const float CreditsScrollSpeed = 78f;
+    private const float CreditsFastMultiplier = 2.75f;
+    private static readonly Color CreditsGold = new(0.76f, 0.69f, 0.55f);
+
     private RectTransform viewport;
     private Coroutine playback;
     private Vector2 pageOffset;
     private float pageZoom = 1f;
     private bool advanceRequested;
+    private bool showingCredits;
     private bool exiting;
 
     private void Start()
     {
         viewport = (RectTransform)pageRoot.parent;
-        skipButton.onClick.AddListener(Exit);
+        skipButton.onClick.AddListener(Skip);
         SetFade(1f);
         foreach (Panel panel in panels)
         {
@@ -67,11 +108,11 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
-            Exit();
+            Skip();
             return;
         }
 
-        if (SceneTransition.IsTransitioning)
+        if (showingCredits || SceneTransition.IsTransitioning)
         {
             return;
         }
@@ -88,6 +129,11 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (showingCredits && !viewport.gameObject.activeSelf)
+        {
+            return;
+        }
+
         float fit = Mathf.Max(0f, Mathf.Min(viewport.rect.width / 1920f, viewport.rect.height / 900f));
         pageRoot.localScale = Vector3.one * (fit * pageZoom);
         pageRoot.anchoredPosition = pageOffset * fit;
@@ -162,8 +208,156 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
         yield return Animate(finaleSeconds, _ =>
         {
         }, true);
+
+        if (creditsFont != null)
+        {
+            yield return PlayCredits();
+        }
+
         playback = null;
-        Exit();
+        Exit(false);
+    }
+
+    private IEnumerator PlayCredits()
+    {
+        showingCredits = true;
+        yield return Animate(0.7f, t => SetFade(Mathf.SmoothStep(0f, 1f, t)));
+        StartCreditsBgm();
+
+        RectTransform canvas = (RectTransform)transform;
+        GameObject background = new("Credits Background", typeof(UnityEngine.UI.Image));
+        RectTransform backgroundRect = (RectTransform)background.transform;
+        backgroundRect.SetParent(canvas, false);
+        backgroundRect.SetSiblingIndex(viewport.GetSiblingIndex());
+        backgroundRect.anchorMin = Vector2.zero;
+        backgroundRect.anchorMax = Vector2.one;
+        backgroundRect.offsetMin = Vector2.zero;
+        backgroundRect.offsetMax = Vector2.zero;
+        UnityEngine.UI.Image black = background.GetComponent<UnityEngine.UI.Image>();
+        black.color = Color.black;
+        black.raycastTarget = false;
+        viewport.gameObject.SetActive(false);
+        if (comicProgress != null)
+        {
+            comicProgress.SetActive(false);
+        }
+
+        RectTransform roll = CreateCreditElement("Credits Roll", backgroundRect, 0f, 0f, 0f);
+        AddCreditText(roll, "TAKE-OVER", 0f, 94f, Color.white, 13f, FontStyles.Bold);
+        AddCreditText(roll, "END CREDITS", 106f, 28f, CreditsGold, 9f);
+        AddCreditRule(roll, 170f);
+
+        float row = 280f;
+        foreach (Credit credit in credits)
+        {
+            AddCreditText(roll, credit.role, row, 33f, CreditsGold, 1.2f);
+            AddCreditText(roll, credit.memberName, row + 54f, 51f, Color.white, 3f);
+            row += 151f;
+        }
+
+        if (specialThanks != null && specialThanks.Length > 0)
+        {
+            AddCreditRule(roll, row + 12f);
+            AddCreditText(roll, "SPECIAL THANKS", row + 72f, 28f, CreditsGold, 9f);
+            row += 156f;
+            foreach (Credit thanks in specialThanks)
+            {
+                AddCreditText(roll, thanks.role, row, 33f, CreditsGold, 1.2f);
+                AddCreditText(roll, thanks.memberName, row + 54f, 51f, Color.white, 3f);
+                row += 151f;
+            }
+        }
+
+        float finale = row + 66f;
+        AddCreditRule(roll, finale - 87f);
+        AddCreditText(roll, "THANK YOU FOR PLAYING", finale, 61f, Color.white, 6f, FontStyles.Bold);
+
+        SetFade(0f);
+        float distance = 0f;
+        float speed = CreditsScrollSpeed;
+        const float brakingDistance = 80f;
+        while (true)
+        {
+            float scale = Mathf.Min(1f, canvas.rect.width / 1320f);
+            float start = canvas.rect.height * 0.5f / scale + 72f;
+            float travel = start + finale;
+            roll.localScale = Vector3.one * scale;
+            if (distance >= travel)
+            {
+                roll.anchoredPosition = Vector2.up * (finale * scale);
+                break;
+            }
+
+            roll.anchoredPosition = Vector2.up * ((distance - start) * scale);
+            bool fast = Keyboard.current?.spaceKey.isPressed == true || Mouse.current?.leftButton.isPressed == true;
+            float targetSpeed = CreditsScrollSpeed * (fast ? CreditsFastMultiplier : 1f);
+            speed = Mathf.MoveTowards(speed, targetSpeed, CreditsScrollSpeed * 9f * Time.unscaledDeltaTime);
+            float brake = Mathf.Sqrt(Mathf.Clamp01((travel - distance) / brakingDistance));
+            distance = Mathf.Min(travel, distance + speed * brake * Time.unscaledDeltaTime);
+            yield return null;
+        }
+
+        yield return new WaitForSecondsRealtime(2f);
+    }
+
+    private void StartCreditsBgm()
+    {
+        if (creditsBgm == null)
+        {
+            return;
+        }
+
+        if (bgmSource == null)
+        {
+            bgmSource = FindFirstObjectByType<AudioSource>();
+        }
+
+        if (bgmSource == null)
+        {
+            return;
+        }
+
+        bgmSource.Stop();
+        bgmSource.clip = creditsBgm;
+        bgmSource.volume = creditsBgmVolume;
+        bgmSource.loop = true;
+        bgmSource.Play();
+    }
+
+    private void AddCreditText(RectTransform roll, string content, float offset, float size, Color color,
+        float spacing, FontStyles style = FontStyles.Normal)
+    {
+        RectTransform element = CreateCreditElement(content, roll, offset, 1280f, size * 1.5f);
+        TextMeshProUGUI label = element.gameObject.AddComponent<TextMeshProUGUI>();
+        label.font = creditsFont;
+        label.text = content;
+        label.fontSize = size;
+        label.color = color;
+        label.fontStyle = style;
+        label.characterSpacing = spacing;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.richText = false;
+        label.raycastTarget = false;
+    }
+
+    private static void AddCreditRule(RectTransform roll, float offset)
+    {
+        RectTransform element = CreateCreditElement("Divider", roll, offset, 156f, 2f);
+        UnityEngine.UI.Image rule = element.gameObject.AddComponent<UnityEngine.UI.Image>();
+        rule.color = CreditsGold * new Color(0.58f, 0.58f, 0.58f, 1f);
+        rule.raycastTarget = false;
+    }
+
+    private static RectTransform CreateCreditElement(string objectName, RectTransform parent, float offset,
+        float width, float height)
+    {
+        RectTransform element = (RectTransform)new GameObject(objectName, typeof(RectTransform)).transform;
+        element.SetParent(parent, false);
+        element.anchorMin = element.anchorMax = new Vector2(0.5f, 0.5f);
+        element.sizeDelta = new Vector2(width, height);
+        element.anchoredPosition = Vector2.down * offset;
+        return element;
     }
 
     private IEnumerator Animate(float seconds, Action<float> apply, bool allowAdvance = false)
@@ -189,7 +383,12 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
         return 1f - remaining * remaining * remaining;
     }
 
-    private void Exit()
+    private void Skip()
+    {
+        Exit(true);
+    }
+
+    private void Exit(bool immediate)
     {
         if (exiting)
         {
@@ -210,25 +409,33 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
             StopCoroutine(playback);
         }
 
-        StartCoroutine(FadeOutAndLoad());
+        StartCoroutine(FadeOutAndLoad(immediate));
     }
 
-    private IEnumerator FadeOutAndLoad()
+    private IEnumerator FadeOutAndLoad(bool immediate)
     {
-        float startAlpha = fadeOverlay.color.a;
-        yield return Animate(fadeOutSeconds, t => SetFade(Mathf.Lerp(startAlpha, 1f, t)));
+        if (immediate)
+        {
+            SetFade(1f);
+        }
+        else
+        {
+            float startAlpha = fadeOverlay.color.a;
+            yield return Animate(fadeOutSeconds, t => SetFade(Mathf.Lerp(startAlpha, 1f, Mathf.SmoothStep(0f, 1f, t))));
+        }
+
         while (SceneTransition.IsTransitioning)
         {
             yield return null;
         }
 
-        if (Resources.Load<SceneTransition>("SceneTransition") != null)
+        if (!immediate && Resources.Load<SceneTransition>("SceneTransition") != null)
         {
             SceneTransition.Load(nextSceneName);
         }
         else
         {
-            SceneManager.LoadScene(nextSceneName);
+            yield return SceneManager.LoadSceneAsync(nextSceneName);
         }
     }
 
@@ -239,6 +446,6 @@ public sealed class ComicCutscenePlayer : MonoBehaviour
 
     private void OnDestroy()
     {
-        skipButton.onClick.RemoveListener(Exit);
+        skipButton.onClick.RemoveListener(Skip);
     }
 }

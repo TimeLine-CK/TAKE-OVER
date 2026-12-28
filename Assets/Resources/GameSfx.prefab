@@ -45,10 +45,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSfx
   sounds:
-  - Clip: {fileID: 8300000, guid: 01c92278aab52794da2c6cdfa9c616c2, type: 3}
+  - Clip: {fileID: 8300000, guid: 1552f1b825f2bc747b38d34577087be3, type: 3}
     Volume: 0.85
     Clips:
-    - {fileID: 8300000, guid: 01c92278aab52794da2c6cdfa9c616c2, type: 3}
+    - {fileID: 8300000, guid: 1552f1b825f2bc747b38d34577087be3, type: 3}
     Pitch: {x: 0.98, y: 1.02}
     Cooldown: 0.08
     Bus: 0

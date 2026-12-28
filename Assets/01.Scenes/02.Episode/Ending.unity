@@ -601,7 +601,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6038689538102516541, guid: 0fb6e33a6124ade4ea77c5c82460e402, type: 3}
+  m_Sprite: {fileID: 3759847837680810655, guid: 67af1774eb63384499c0572a08cf4cd0, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -830,7 +830,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -3408503527854890939, guid: cf2dea4166cd50b4abf3d9cb2eea45b2, type: 3}
+  m_Sprite: {fileID: -5100125397080775205, guid: 3b32f509ede516448abc60fbceb39594, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -901,13 +901,40 @@ MonoBehaviour:
   revealSeconds: 0.55
   holdSeconds: 3.2
   zoomOutSeconds: 0.7
-  finaleSeconds: 2.5
+  finaleSeconds: 1.8
   fadeOutSeconds: 0.4
   focusZoom: 1.32
   activeFrame: {r: 0.72, g: 0.96, b: 1, a: 1}
   completeFrame: {r: 0.87, g: 0.93, b: 0.97, a: 1}
   earlierFrame: {r: 0.37, g: 0.48, b: 0.55, a: 1}
   earlierArtwork: {r: 0.65, g: 0.69, b: 0.73, a: 1}
+  comicProgress: {fileID: 632511829}
+  creditsFont: {fileID: 11400000, guid: 69ccfa946fc0a3a4d89ec179c96220f9, type: 2}
+  bgmSource: {fileID: 2052312874}
+  creditsBgm: {fileID: 8300000, guid: 51044bf70294b6749a2295bb77bf5775, type: 3}
+  creditsBgmVolume: 0.45
+  credits:
+  - role: Producer / System Design
+    memberName: "\uCD5C\uC2B9\uC775"
+  - role: Team Leader / Content Design
+    memberName: "\uB0A8\uC544\uB984"
+  - role: Project Manager / Programming
+    memberName: "\uC774\uC7AC\uC6D0"
+  - role: Art Director / Illustration
+    memberName: "\uC624\uC724\uBE48"
+  - role: 2D Animation
+    memberName: "\uBC15\uC815\uD6C8"
+  - role: Background Art
+    memberName: "\uC774\uC7AC\uC544"
+  - role: Prop Art
+    memberName: "\uCC28\uC218\uD604"
+  - role: UI / UX Design
+    memberName: "\uC774\uACBD\uC11C"
+  - role: Concept Art / 2D Graphic
+    memberName: "\uB098\uADDC\uD76C"
+  specialThanks:
+  - role: Academic Advisor
+    memberName: "\uAE40\uC815\uC120"
 --- !u!114 &749883486
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1336,7 +1363,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 4552481873288928836, guid: d5638e7524bd1b94e87d38108ef60928, type: 3}
+  m_Sprite: {fileID: 17746841053518363, guid: 87115935b03f59145a36c4dba9259737, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1963,7 +1990,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2660836651622788184, guid: dbce9b820572e974dbbc0d50e78ca8b4, type: 3}
+  m_Sprite: {fileID: 7501064427443308913, guid: 5a049ec77ed5fc2408f15b917a25e8b2, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

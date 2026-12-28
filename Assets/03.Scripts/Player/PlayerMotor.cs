@@ -332,6 +332,7 @@ public sealed class PlayerMotor : MonoBehaviour
             groundCheckDistance
         );
         bool isGroundDetected = false;
+        float groundSnapDistance = 0f;
         for (int index = 0; index < hitCount; index++)
         {
             if (CanPassFromBelow(groundHits[index].collider)
@@ -343,6 +344,7 @@ public sealed class PlayerMotor : MonoBehaviour
             if (groundHits[index].normal.y > 0.5f)
             {
                 groundCollider = groundHits[index].collider;
+                groundSnapDistance = groundHits[index].distance;
                 isGroundDetected = true;
                 break;
             }
@@ -381,6 +383,12 @@ public sealed class PlayerMotor : MonoBehaviour
 
         if (isGrounded)
         {
+            // 착지 순간 탐지 범위에 바닥이 들어오면 남은 접지 틈을 닫는다(상승 발판·정지 시 중복 스냅 방지).
+            if (!wasGrounded && groundSnapDistance > 0f)
+            {
+                body.position += Vector2.down * groundSnapDistance;
+            }
+
             UpdateStepSurface();
             if (!wasGrounded && previousVerticalSpeed < -5f)
             {
